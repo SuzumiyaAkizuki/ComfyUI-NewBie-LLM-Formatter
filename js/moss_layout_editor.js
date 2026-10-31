@@ -116,6 +116,7 @@ export function createLayoutEditor(raw, onChange, options = {}) {
   let state = emptyState();
   let selected = new Set();
   let primary = null;
+  let listScoped = false;
   let mode = "draw";
   let gesture = null;
   let restoreError = "";
@@ -140,6 +141,7 @@ export function createLayoutEditor(raw, onChange, options = {}) {
   const toolbar = element("div", { class: "moss-row moss-toolbar" }); body.append(toolbar);
   const selectButton = button(toolbar, "选择 / 移动", () => { mode = "select"; render(); });
   const drawButton = button(toolbar, "画框", () => { mode = "draw"; render(); });
+  const clearSelectionButton = button(toolbar, "取消选择", clearSelection, { title: "取消当前选择，恢复自由选择（Esc）" });
   button(toolbar, "坐标新增", () => { addPanel.hidden = !addPanel.hidden; });
   const addPanel = element("div", { class: "moss-coordinate-add", hidden: "" }); body.append(addPanel);
   const addCoords = element("div", { class: "moss-coords" }); addPanel.append(addCoords);
@@ -252,13 +254,18 @@ export function createLayoutEditor(raw, onChange, options = {}) {
   }
   function addItem(bbox) {
     const item = { id: newId(), label: "object", caption: "", text: "", bbox };
-    state.items.push(item); selected = new Set([item.id]); primary = item.id; mode = "select";
+    state.items.push(item); selected = new Set([item.id]); primary = item.id; mode = "select"; listScoped = false;
   }
-  function pick(id, multiple = false) {
+  function clearSelection() {
+    if (gesture || agentPanel?.busy()) return;
+    selected.clear(); primary = null; listScoped = false; render();
+  }
+  function pick(id, multiple = false, fromList = false) {
     if (!multiple) selected = new Set([id]);
     else if (selected.has(id)) selected.delete(id);
     else selected.add(id);
     primary = selected.has(id) ? id : [...selected].at(-1) ?? null;
+    if (fromList) { listScoped = selected.size > 0; mode = "select"; }
     render();
   }
   function current() { return state.items.find((item) => item.id === primary); }
@@ -310,16 +317,21 @@ export function createLayoutEditor(raw, onChange, options = {}) {
       const color = COLORS[item.label]; const active = selected.has(item.id);
       svg.append(svgElement("rect", { x: x1, y: y1, width: x2 - x1, height: y2 - y1,
         fill: color, "fill-opacity": active ? .16 : .06, stroke: color, "stroke-width": active ? 2 : 1,
-        "vector-effect": "non-scaling-stroke", "data-id": item.id }));
+        "vector-effect": "non-scaling-stroke", "data-id": item.id,
+        "pointer-events": mode === "select" && listScoped && !active ? "none" : "auto" }));
       svg.append(svgElement("text", { x: x1 + 4 * unit, y: Math.min(y2, y1 + 17 * unit),
         fill: color, "font-size": 12 * unit, "font-family": "system-ui,sans-serif", "pointer-events": "none" }, `${index + 1} ${TYPES[item.label]}`));
-      if (active && selected.size === 1 && mode === "select") {
+    });
+    if (selected.size === 1 && mode === "select") {
+      const item = current();
+      if (item && validBox(item.bbox, ...dims)) {
+        const [x1, y1, x2, y2] = item.bbox; const color = COLORS[item.label];
         for (const [corner, x, y] of [["nw", x1, y1], ["ne", x2, y1], ["sw", x1, y2], ["se", x2, y2]]) {
           svg.append(svgElement("rect", { x: x - 4 * unit, y: y - 4 * unit, width: 8 * unit, height: 8 * unit,
             fill: color, stroke: "#18181b", "stroke-width": 1, "vector-effect": "non-scaling-stroke", "data-id": item.id, "data-handle": corner }));
         }
       }
-    });
+    }
     if (gesture?.kind === "draw") {
       const [x1, y1] = gesture.start; const [x2, y2] = gesture.end;
       svg.append(svgElement("rect", { x: Math.min(x1, x2), y: Math.min(y1, y2), width: Math.abs(x2 - x1), height: Math.abs(y2 - y1),
@@ -327,6 +339,11 @@ export function createLayoutEditor(raw, onChange, options = {}) {
     }
   }
   function render() {
+    if (!selected.size) listScoped = false;
+    clearSelectionButton.disabled = !selected.size;
+    canvasNote.textContent = listScoped && mode === "select" ?
+      "当前只操作列表所选元素；取消选择或按 Esc 恢复自由选择。" :
+      "Shift + 点击可多选；也可勾选右侧列表。边框仅用于编辑。";
     layoutSplit();
     setValue(width, state.width); setValue(height, state.height); setValue(summary, state.summary); strict.checked = state.strict_validation;
     selectButton.setAttribute("aria-pressed", String(mode === "select")); drawButton.setAttribute("aria-pressed", String(mode === "draw"));
@@ -337,8 +354,8 @@ export function createLayoutEditor(raw, onChange, options = {}) {
     state.items.forEach((item, index) => {
       const row = element("div", { class: "moss-list-row", "data-selected": String(selected.has(item.id)) });
       const check = element("input", { type: "checkbox", "aria-label": `选择元素 ${index + 1}`, "data-focus-id": item.id }); check.checked = selected.has(item.id);
-      check.addEventListener("change", () => pick(item.id, true)); row.append(check);
-      button(row, `${index + 1} · ${TYPES[item.label]} · ${item.caption || "待填写描述"}`, (event) => pick(item.id, event.shiftKey), { title: item.caption || "待填写描述", "aria-pressed": String(selected.has(item.id)) });
+      check.addEventListener("change", () => pick(item.id, true, true)); row.append(check);
+      button(row, `${index + 1} · ${TYPES[item.label]} · ${item.caption || "待填写描述"}`, (event) => pick(item.id, event.shiftKey, true), { title: item.caption || "待填写描述", "aria-pressed": String(selected.has(item.id)) });
       list.append(row);
     });
     if (activeListId) list.querySelector(`[data-focus-id="${CSS.escape(activeListId)}"]`)?.focus({ preventScroll: true });
@@ -363,6 +380,7 @@ export function createLayoutEditor(raw, onChange, options = {}) {
     event.preventDefault(); event.stopPropagation();
     if (!validDimension(state.width) || !validDimension(state.height)) { notice = "请先修正画布宽高。"; renderStatus(); return; }
     const start = point(event); const id = event.target.dataset.id; const handle = event.target.dataset.handle;
+    if (mode === "select" && listScoped && (!id || !selected.has(id))) return;
     if (mode === "draw") gesture = { kind: "draw", start, end: start, before: serialize() };
     else if (id) {
       if (event.shiftKey) { pick(id, true); return; }
@@ -413,6 +431,9 @@ export function createLayoutEditor(raw, onChange, options = {}) {
   svg.addEventListener("lostpointercapture", event => { if (gesture) finish(event, true); });
   for (const eventName of ["pointerdown", "mousedown", "dblclick", "wheel", "keyup"]) root.addEventListener(eventName, event => event.stopPropagation());
   root.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !event.target.matches("textarea,select,input:not([type=checkbox])")) {
+      event.preventDefault(); event.stopPropagation(); clearSelection(); return;
+    }
     event.stopPropagation();
     const editing = event.target.matches("input,textarea,select");
     if (!editing && (event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase())) {

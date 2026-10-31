@@ -14,13 +14,16 @@ MOSS_INTEGRATION_RULES = """
 
 ### 提示词规则
 
-遵循用户对 caption 或 Layout 的明确要求。否则，对于普通场景、照片和插画，使用 caption。当特定文本放置、海报、多个面板或受控的物体关系会受益于边界框时，使用 Layout。详细的图像并不自动需要 Layout。
-关于 caption 或 layout 的详细说明，请调用 get_moss_image_format 工具查看。
-保留用户的主体、数量、关系、媒介、风格、排除项和预期可见文字。自行解决普通的创意空白；
-本模型的 captain 模式支持 Danbooru 标签列表（tag 串）式提示词，也支持自然语言式提示词。你也可以将两者混合使用。
-为了在 tag 串中实现最好的性能, 推荐使用 Quality -> Score -> Meta -> Year -> Character -> Series -> Artist -> General 的顺序构造.示例：
-> best quality, highres, hatsune miku, vocaloid, @foo bar, 1girl, blue hair
-你应当在 caption 或 Layout 的自然语言部分中尽可能使用已确认的 Danbooru 标签词汇。对于标签无法描述的内容，也可以用自然语言进行描述。
+1. 遵循用户对 caption 或 Layout 的明确要求。否则，对于普通场景、照片和插画，使用 caption。当特定文本放置、海报、多个面板或受控的物体关系会受益于边界框时，使用 Layout。详细的图像并不自动需要 Layout。
+2. 关于 caption 或 layout 的详细说明，请调用 get_moss_image_format 工具查看。
+3. 保留用户的主体、数量、关系、媒介、风格、排除项和预期可见文字。自行解决普通的创意空白；
+4. **summary.caption（Layout格式）或 caption 格式构造方式**：`summary.caption` 字段支持 Danbooru 标签串、自然语言或两者混合。建议你采用两者混合，先列出标签列表，再写自然语言。
+    在 summary.caption 自然语言描述部分，应尽可能使用已确认的 Danbooru 标签词汇；标签无法涵盖的细节再用其他自然语言补充。
+5. **items[i]（Layout格式） ** 构造方式：请在`items[i].tags`字段填写经 Danbooru 标签列表，在 `items[i].caption` 字段用自然语言描述。
+    在 items[i].caption 自然语言描述部分，应尽可能使用已确认的 Danbooru 标签词汇；标签无法涵盖的细节再用其他自然语言补充。
+6. **标签排序建议**：构造标签列表时，推荐按以下顺序排列以获得最佳生成性能：
+   `Quality -> Score -> Meta -> Year -> Character -> Series -> Artist -> General`
+   > 示例：`best quality, highres, hatsune miku, vocaloid, @foo bar, 1girl, blue hair`
 
 ### 工具调用规则
 

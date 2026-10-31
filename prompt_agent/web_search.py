@@ -3,6 +3,8 @@
 import json
 
 import httpx
+from prompt_agent.tool_retry import retry_tool_timeout, check_tool_interrupted, raise_if_agent_timeout
+from prompt_agent.execution_context import AgentCancelled
 
 
 WEB_SEARCH_TOOL = {
@@ -24,7 +26,7 @@ WEB_SEARCH_TOOL = {
 
 
 def execute_web_search(api_key, query, max_results=5):
-    """Return bounded source excerpts or a sanitized error, without automatic retries."""
+    """Return bounded sources; retry transport timeouts before reporting errors."""
     def error(message):
         return json.dumps({"error": message}, ensure_ascii=False)
 
@@ -36,18 +38,21 @@ def execute_web_search(api_key, query, max_results=5):
         return error("max_results must be an integer between 1 and 5.")
     try:
         with httpx.Client(timeout=30.0) as client:
-            response = client.post(
-                "https://api.tavily.com/search",
-                headers={"Authorization": f"Bearer {api_key.strip()}"},
-                json={
-                    "query": query.strip(), "max_results": max_results,
-                    "topic": "general", "search_depth": "basic",
-                    "include_answer": False, "include_raw_content": False,
-                    "include_images": True, "include_image_descriptions": True,
-                    "auto_parameters": False,
-                },
-            )
-            response.raise_for_status()
+            def send():
+                response = client.post(
+                    "https://api.tavily.com/search",
+                    headers={"Authorization": f"Bearer {api_key.strip()}"},
+                    json={
+                        "query": query.strip(), "max_results": max_results,
+                        "topic": "general", "search_depth": "basic",
+                        "include_answer": False, "include_raw_content": False,
+                        "include_images": True, "include_image_descriptions": True,
+                        "auto_parameters": False,
+                    },
+                )
+                response.raise_for_status()
+                return response
+            response = retry_tool_timeout(send, "web_search")
             data = response.json()
         results = data.get("results")
         if not isinstance(results, list):
@@ -65,8 +70,12 @@ def execute_web_search(api_key, query, max_results=5):
                           ensure_ascii=False)
     except httpx.HTTPStatusError as exc:
         return error(f"Tavily request failed (HTTP {exc.response.status_code}).")
-    except httpx.TimeoutException:
-        return error("Tavily search timed out.")
+    except AgentCancelled:
+        raise
+    except (httpx.TimeoutException, TimeoutError) as exc:
+        raise_if_agent_timeout(exc)
+        return error("Tavily search timed out after 3 backend retries.")
     except Exception:
+        check_tool_interrupted()
         # Do not expose response bodies, request headers or exception text containing keys.
         return error("Tavily search failed; check the connection and API configuration.")

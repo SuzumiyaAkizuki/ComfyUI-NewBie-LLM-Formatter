@@ -1,5 +1,6 @@
 import { contentKey, requestKey, newId, validDimension, validBox, errorsFor } from "./moss_layout_model.js";
 import { traceRows } from "./moss_layout_trace.js";
+import { imageFile, prepareReference } from "./moss_layout_reference.js";
 
 const editors = new Map();
 function clientId() {
@@ -67,6 +68,50 @@ export function createAgentPanel({ root, inspector, settingsHost, getState, upda
   };
   const heading = el("div", "Agent 布局助手"); heading.className = "moss-section-title";
   const request = field("本轮创作 / 修改要求", "textarea"); request.rows = 3; request.placeholder = "例如：把标题放大；仅润色描述，不调整画框…";
+  let reference = null, referenceLoading = false, referenceVersion = 0;
+  const attachment = el("div"); attachment.className = "moss-reference";
+  const attachmentActions = el("div", "", attachment); attachmentActions.className = "moss-row";
+  const addImage = el("button", "添加参考图", attachmentActions); addImage.type = "button";
+  const removeImage = el("button", "移除参考图", attachmentActions); removeImage.type = "button"; removeImage.hidden = true;
+  const fileInput = el("input", "", attachment); fileInput.type = "file"; fileInput.accept = "image/png,image/jpeg,image/webp"; fileInput.hidden = true;
+  fileInput.setAttribute("aria-label", "选择参考图片");
+  const thumbnail = el("img", "", attachment); thumbnail.hidden = true; thumbnail.alt = "本轮参考图片";
+  thumbnail.style.cssText = "max-width:100%;max-height:160px;object-fit:contain;margin-top:8px";
+  const imageStatus = el("p", "可上传、拖入或粘贴一张图片，随本轮要求发送。", attachment); imageStatus.className = "moss-note";
+  imageStatus.setAttribute("role", "status"); imageStatus.setAttribute("aria-live", "polite");
+  function clearReference() {
+    referenceVersion++; reference = null; referenceLoading = false; fileInput.value = "";
+    thumbnail.removeAttribute("src"); thumbnail.hidden = true;
+  }
+  async function attachImage(file) {
+    if (busy() || !file) return;
+    const version = ++referenceVersion; referenceLoading = true; message = ""; refresh();
+    try {
+      const next = await prepareReference(file);
+      if (disposed || version !== referenceVersion) return;
+      reference = next; thumbnail.src = next.data; thumbnail.hidden = false;
+    } catch (error) {
+      if (disposed || version !== referenceVersion) return;
+      message = `参考图片未添加：${error.message}`;
+    } finally {
+      if (!disposed && version === referenceVersion) { referenceLoading = false; fileInput.value = ""; refresh(); }
+    }
+  }
+  addImage.onclick = () => fileInput.click();
+  removeImage.onclick = () => { if (!busy()) { clearReference(); refresh(); } };
+  fileInput.onchange = () => { void attachImage(fileInput.files?.[0]); };
+  panel.addEventListener("paste", event => {
+    const file = imageFile(event.clipboardData?.files);
+    if (file) { event.preventDefault(); event.stopPropagation(); void attachImage(file); }
+  });
+  panel.addEventListener("dragover", event => {
+    if (Array.from(event.dataTransfer?.types ?? []).includes("Files")) { event.preventDefault(); event.stopPropagation(); }
+  });
+  panel.addEventListener("drop", event => {
+    if (!event.dataTransfer?.files?.length) return;
+    event.preventDefault(); event.stopPropagation();
+    void attachImage(event.dataTransfer.files[0]);
+  });
   const lockLayout = field("锁定布局，仅润色描述", "input"); lockLayout.type = "checkbox"; lockLayout.parentElement.className = "moss-check";
   el("p", "每轮参考最新画板和此前要求；关闭 ComfyUI 后清空上下文。手工修改后可直接开启工作流。日常修改无需重新生成。", panel).className = "moss-note";
   const settings = el("details", "", settingsHost); settings.className = "moss-agent-settings";
@@ -153,8 +198,13 @@ export function createAgentPanel({ root, inspector, settingsHost, getState, upda
     model.value = a.model;
     for (const n of [request, lockLayout, model, effort, thinking]) n.disabled = running;
     reset.disabled = running;
+    addImage.disabled = running || referenceLoading; fileInput.disabled = running || referenceLoading;
+    addImage.textContent = reference ? "更换参考图" : "添加参考图";
+    removeImage.hidden = !reference; removeImage.disabled = running;
+    imageStatus.textContent = referenceLoading ? "正在读取参考图片…" : reference ?
+      `${reference.name}；成功后清除，失败或取消时保留。` : "可上传、拖入或粘贴一张图片，随本轮要求发送。";
     web.disabled = running || !["Medium", "High"].includes(a.effort) || !config?.web_search_configured;
-    run.disabled = running || !config?.api_configured || !a.model || !a.request.trim() ||
+    run.disabled = running || referenceLoading || !config?.api_configured || !a.model || (!a.request.trim() && !reference) ||
       !validDimension(state.width) || !validDimension(state.height) ||
       state.items.some(item => !validBox(item.bbox, state.width, state.height)) ||
       (a.lock_layout && errorsFor(state).length > 0);
@@ -221,6 +271,7 @@ export function createAgentPanel({ root, inspector, settingsHost, getState, upda
       } else {
         try {
           apply(job.result, job.job_id);
+          clearReference();
           update(s => { s.agent.request = ""; }, "task");
           void acknowledge(job.job_id);
           notify = false; message = "本轮已完成，可输入下一轮要求；开启工作流只编译当前布局。";
@@ -258,12 +309,13 @@ export function createAgentPanel({ root, inspector, settingsHost, getState, upda
     update(() => {}, "task"); message = "正在提交布局任务…"; render();
     showLog();
     const payload = { editor_id: state.editor_id, input_version: inputVersion, state: JSON.parse(JSON.stringify(state)),
-      mode: "conversation", lock_layout: state.agent.lock_layout, request: state.agent.request,
+      mode: "conversation", lock_layout: state.agent.lock_layout, request: state.agent.request.trim() || "参考图片创建或完善当前布局。",
+      reference_image: reference?.data ?? null,
       settings: { model: state.agent.model, effort: state.agent.effort, thinking: state.agent.thinking, web_search: state.agent.web_search } };
     try { const job = await api("/jobs", { method: "POST", body: JSON.stringify(payload) }); if (!disposed) await accept(job); }
     catch (error) {
       if (disposed) return;
-      if (error.status === 400) { state.task = null; message = error.message; update(() => {}, "task"); render(); showLog(); }
+      if (error.status >= 400 && error.status < 500) { state.task = null; message = error.message; update(() => {}, "task"); render(); showLog(); }
       else { message = "提交状态待确认，正在恢复任务…"; refresh(); schedule(); }
     }
   };
@@ -282,7 +334,7 @@ export function createAgentPanel({ root, inspector, settingsHost, getState, upda
     try {
       await api("/reset", { method: "POST", body: JSON.stringify({ editor_id: getState().editor_id }) });
       if (disposed) return;
-      resetting = false; historyVersion++; clear(); runtimeText.textContent = ""; logJob = null;
+      resetting = false; historyVersion++; clearReference(); clear(); runtimeText.textContent = ""; logJob = null;
       conversationText.textContent = "尚无已完成的对话。";
       message = "画板和上下文已清空，可以开始新作品。";
     } catch (error) { message = `清空未完成，当前画板已保留：${error.message}`; }
@@ -301,6 +353,7 @@ export function createAgentPanel({ root, inspector, settingsHost, getState, upda
   function escapeSettings(event) { if (event.key === "Escape" && settingsOpen) { setSettingsOpen(false); settingsToggle.focus(); event.stopPropagation(); } }
   document.addEventListener("pointerdown", dismissSettings, true); settings.addEventListener("keydown", escapeSettings);
   return { refresh, busy, load, destroy() {
+    clearReference();
     disposed = true; clearTimeout(timer); document.removeEventListener("pointerdown", dismissSettings, true); settings.removeEventListener("keydown", escapeSettings);
     for (const animation of motions.values()) animation.cancel(); motions.clear();
     for (const [id, value] of editors) if (value === token) editors.delete(id);

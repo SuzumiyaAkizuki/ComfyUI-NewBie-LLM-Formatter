@@ -14,6 +14,7 @@ from prompt_agent.console import (
 )
 from prompt_agent.diagnostics import format_agent_error_summary
 from prompt_agent.tools import get_tools, execute_search_tags, execute_get_related_tags
+from prompt_agent.tool_retry import tool_context, ToolTimeoutExhausted
 
 try:
     import comfy.utils
@@ -70,6 +71,7 @@ def fallback_normal(agent, user_text, image):
     return xml_out, text_out, content
 
 
+@tool_context
 def batch_search_tags(agent, dimensions):
     """对每个维度执行 search_tags，收集标签。"""
     _log_section("批量搜索标签")
@@ -103,6 +105,7 @@ def batch_search_tags(agent, dimensions):
     return all_tag_names, tag_cn_map
 
 
+@tool_context
 def explore_related_tags(agent, all_tag_names, user_text):
     """让 LLM 选择标签调用 get_related_tags 进行一次关联探索。"""
     _log_section("标签关联探索")
@@ -162,6 +165,8 @@ def explore_related_tags(agent, all_tag_names, user_text):
                             all_tag_names.append(tag)
                 except Exception:
                     pass
+    except ToolTimeoutExhausted:
+        raise
     except Exception as e:
         agent._raise_if_interrupted(e)
         _log_warn(
@@ -269,6 +274,7 @@ def run_low_effort(agent, user_text, image=None):
     return result
 
 
+@tool_context
 def run_low_continuation(agent, user_text, baseline, edit):
     """Low 增量修订：搜索变更词后在上一轮输出基础上单次修订。"""
     _log_banner("Low 增量修订：在上一轮结果基础上修订")

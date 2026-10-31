@@ -6,6 +6,7 @@ LLM_Prompt_Formatter 的 Agent 编排入口与兼容门面。
 
 from __future__ import annotations
 from prompt_agent.execution_context import AgentCancelled, check_interrupted
+from prompt_agent.tool_retry import tool_context
 
 import json
 import re
@@ -587,6 +588,7 @@ class PromptAgent:
             tools.append(WEB_SEARCH_TOOL)
         return tools
 
+    @tool_context
     def _execute_tool(self, name, args):
         check_interrupted(self)
         if name in {"get_moss_image_format", "compile_moss_prompt", "convert_moss_bbox"}:

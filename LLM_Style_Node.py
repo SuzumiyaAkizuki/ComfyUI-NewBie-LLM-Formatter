@@ -412,11 +412,17 @@ class LLM_Xml_Style_Injector:
         target_style = combine_tags(style_add, preset_style)
         if mode == "MOSS":
             target_artist = combine_tags(artist_add, preset_artist)
+            result = xml_input
             blocks = []
             for field, content in (("artist", target_artist), ("style", target_style)):
                 if content:
-                    blocks.append(f"<|{field}|> {content} <|/{field}|>")
-            result = '\n'.join(blocks) + '\n\n' + xml_input if blocks else xml_input
+                    block = f"<|{field}|> {content} <|/{field}|>"
+                    pattern = rf"<\|{field}\|>.*?<\|/{field}\|>"
+                    result, count = re.subn(pattern, lambda _: block, result, flags=re.DOTALL)
+                    if not count:
+                        blocks.append(block)
+            if blocks:
+                result = '\n'.join(blocks) + '\n\n' + result
             save_metadata = (
                 f"<mode>MOSS</mode>\n"
                 f"<artist>{_xml_text(target_artist)}</artist>\n"

@@ -110,6 +110,8 @@ def validate_request(payload):
         raise ValueError("思考与网页搜索开关必须为布尔值")
     if type(payload.get("lock_layout", False)) is not bool:
         raise ValueError("锁定布局必须为布尔值")
+    from prompt_agent.layout_reference import reference_bytes
+    reference_bytes(payload.get("reference_image"))
     from prompt_agent.layout_conversation import canvas_input, polish_only
     if not state.get("items") and polish_only(payload["request"], payload.get("lock_layout", False)):
         raise ValueError("空画板无法仅润色，请先创建布局")
@@ -122,6 +124,8 @@ def run_layout_agent(payload, cancel, trace, owner):
     from LLM_Node import load_api_config, LLM_Prompt_Formatter
     from prompt_agent.layout_conversation import LayoutConversationAgent, canvas_input, polish_only
     from prompt_agent.agent_loop import complete_moss_output
+    from prompt_agent.layout_reference import reference_tensor
+    image = reference_tensor(payload.get("reference_image"))
     config = load_api_config() or {}
     key, url = LLM_Prompt_Formatter._resolve_credentials(config, None, None)
     settings, state = payload["settings"], payload["state"]
@@ -134,6 +138,9 @@ def run_layout_agent(payload, cancel, trace, owner):
     agent._layout_history = deepcopy(payload.get("_history", []))
     locked = polish_only(payload["request"], payload.get("lock_layout", False) or payload.get("mode") == "polish")
     text, current = canvas_input(state, payload["request"], locked)
+    if image is not None:
+        text = text.replace("\n[CANVAS_CONVERSATION_RULES]\n",
+            "\n[CANVAS_CONVERSATION_RULES]\n本轮附有参考图片，请结合本轮要求参考图片中的主体、构图、色彩和画风；当前画板与锁定布局约束仍须遵守。\n", 1)
     agent._moss_canvas = (state["width"], state["height"])
     if locked:
         agent._moss_layout = {"draft": current, "strict_validation": True}
@@ -141,11 +148,11 @@ def run_layout_agent(payload, cancel, trace, owner):
         check_interrupted(agent)
         if settings["effort"] == "Close":
             system, fu, fa, _, _ = LLM_Prompt_Formatter._build_normal_config("MOSS", config, url, settings["model"])
-            messages = LLM_Prompt_Formatter._build_normal_messages(system, fu, fa, text, None)
+            messages = LLM_Prompt_Formatter._build_normal_messages(system, fu, fa, text, image)
             messages[-1:-1] = deepcopy(agent._layout_history)
             _, explanation = agent._parse_output(complete_moss_output(agent, messages))
         else:
-            _, explanation = agent.run(text, force_full_run=True)
+            _, explanation = agent.run(text, image=image, force_full_run=True)
         check_interrupted(agent)
         draft = validate_draft(getattr(agent, "_moss_compiled_draft", None))
         explanation += f"\n\n画布尺寸：{draft['width']} × {draft['height']}；生成工作流请使用相同尺寸。"

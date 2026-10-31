@@ -30,6 +30,8 @@ import sys
 import threading
 import time
 import httpx
+from prompt_agent.tool_retry import retry_tool_timeout, check_tool_interrupted, raise_if_agent_timeout
+from prompt_agent.execution_context import AgentCancelled
 
 _MCP_URL_HF = "https://sakizuki-danboorusearch.hf.space/mcp/mcp"
 _MCP_URL_MS = "https://sakizuki-danboorusearchonline.ms.show/mcp/mcp"
@@ -226,6 +228,12 @@ def _parse_response(resp: httpx.Response) -> dict:
 
 
 def _rpc(method: str, params: dict, req_id: int = 1) -> dict:
+    if method == "tools/call":
+        return retry_tool_timeout(lambda: _rpc_once(method, params, req_id), params.get("name", "MCP"))
+    return _rpc_once(method, params, req_id)
+
+
+def _rpc_once(method: str, params: dict, req_id: int = 1) -> dict:
     """握手 + JSON-RPC 调用；二者复用同一连接（同一副本）。
 
     端点顺序**固定 HF 优先、MS 兜底**——不再用粘性的 _active_url 作首选，
@@ -236,10 +244,12 @@ def _rpc(method: str, params: dict, req_id: int = 1) -> dict:
 
     last_error = None
     for url in (_MCP_URL_HF, _MCP_URL_MS):
+        check_tool_interrupted()
         try:
             # 单次 _rpc 用一个 client，握手与调用共用一条连接 → 同一副本
             with httpx.Client(timeout=_TIMEOUT) as client:
                 session_id = _new_session_id(client, url)
+                check_tool_interrupted()
                 payload = {
                     "jsonrpc": "2.0",
                     "id":      req_id,
@@ -263,7 +273,10 @@ def _rpc(method: str, params: dict, req_id: int = 1) -> dict:
                 _active_url = url  # 记录本次实际服务端点（供健康展示）
             return rpc_resp.get("result", {})
 
+        except AgentCancelled:
+            raise
         except Exception as e:
+            check_tool_interrupted()
             last_error = e
             continue
 
@@ -383,45 +396,24 @@ TOOLS = []  # 兼容旧 import，实际使用请调用 get_tools()
 
 
 def _call_mcp(tool_name: str, arguments: dict) -> dict:
-    """
-    发送 tools/call 请求，429 时指数退避重试（5s → 10s → 20s，最多 3 次）。
-    返回解析后的结果 dict，出错时返回 {"error": "..."} 。
-    """
-    retry_delays = [5, 10, 20]
-    last_error = None
-
-    for attempt in range(len(retry_delays) + 1):  # 首次 + 3 次重试
-        try:
-            result = _rpc("tools/call", {"name": tool_name, "arguments": arguments})
-
-            # MCP tools/call 结果在 result.content 里：list[{type, text}]
-            content_blocks = result.get("content", [])
-            for block in content_blocks:
-                if block.get("type") == "text":
-                    try:
-                        return json.loads(block["text"])
-                    except Exception:
-                        return {"raw": block["text"]}
-
-            return {"error": "MCP 返回内容为空"}
-
-        except httpx.HTTPStatusError as e:
-            if e.response.status_code == 429 and attempt < len(retry_delays):
-                delay = retry_delays[attempt]
-                print(
-                    f"[tools] 429 限流，{delay}s 后重试（第 {attempt + 1}/{len(retry_delays)} 次）…",
-                    file=sys.stderr,
-                )
-                time.sleep(delay)
-                last_error = e
-                continue
-            return {"error": str(e)}
-        except httpx.TimeoutException:
-            return {"error": "请求超时，DanbooruSearch 服务可能正在冷启动，请稍后重试"}
-        except Exception as e:
-            return {"error": str(e)}
-
-    return {"error": f"429 限流，已重试 {len(retry_delays)} 次仍失败: {str(last_error)}"}
+    """Return parsed MCP content; transport timeouts are retried by _rpc."""
+    try:
+        result = _rpc("tools/call", {"name": tool_name, "arguments": arguments})
+        for block in result.get("content", []):
+            if block.get("type") == "text":
+                try:
+                    return json.loads(block["text"])
+                except (ValueError, TypeError):
+                    return {"raw": block["text"]}
+        return {"error": "MCP 返回内容为空"}
+    except AgentCancelled:
+        raise
+    except (httpx.TimeoutException, TimeoutError) as error:
+        raise_if_agent_timeout(error)
+        return {"error": "工具调用超时，后端已重试 3 次仍未恢复"}
+    except Exception as e:
+        check_tool_interrupted()
+        return {"error": str(e)}
 
 
 def execute_search_tags(

@@ -2,6 +2,7 @@
 
 import json
 from prompt_agent.execution_context import check_interrupted
+from prompt_agent.tool_retry import ToolTimeoutExhausted
 from concurrent.futures import ThreadPoolExecutor
 
 from prompt_agent import utils
@@ -106,6 +107,8 @@ def complete_moss_output(agent, messages, content=None):
                     agent._log_tool_call(name, args)
                     result = agent._execute_tool(name, args)
                     agent._log_tool_result(name, result)
+                except ToolTimeoutExhausted:
+                    raise
                 except Exception as error:
                     agent._raise_if_interrupted(error)
                     failures.append({"tool": name, "error": str(error)})
@@ -323,7 +326,9 @@ def run_agent_loop(agent, messages, max_rounds, provided_norm,
                     results = []
                     for future in futures:
                         try:
-                            results.append(future.result(timeout=60))
+                            results.append(future.result())
+                        except ToolTimeoutExhausted:
+                            raise
                         except Exception as e:
                             self._raise_if_interrupted(e)
                             _log_error(
@@ -333,6 +338,8 @@ def run_agent_loop(agent, messages, max_rounds, provided_norm,
                                 {"found": False, "error": str(e)},
                                 ensure_ascii=False,
                             ))
+            except ToolTimeoutExhausted:
+                raise
             except Exception as e:
                 self._raise_if_interrupted(e)
                 _log_error(f"并行工具调用失败: {format_agent_error_summary(e)}")
