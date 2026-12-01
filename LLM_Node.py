@@ -8,6 +8,7 @@ from prompt_agent.agent_core import (
     write_agent_error_log,
 )
 from prompt_agent.agent_trace import emit_agent_trace
+from prompt_agent.message_protocol import google_thinking_settings, is_google_ai_studio
 from prompt_agent import utils
 from prompt_agent.prompt_formats import get_format_context, get_system_additions
 from prompt_agent.output_contract import output_instruction, normalize_fewshot, response_format_settings, format_rejected
@@ -42,6 +43,9 @@ def get_platform_settings(api_url: str, model_name: str, thinking: bool) -> dict
             extra_body = {"reasoning": {"enabled": True, "exclude": False}}
         else:
             extra_body = {"reasoning": {"enabled": False, "effort": "minimal"}}
+
+    elif is_google_ai_studio(api_url):
+        extra_body = google_thinking_settings(model_name, thinking)
 
     elif 'googleapis' in api_url:
         if not thinking:

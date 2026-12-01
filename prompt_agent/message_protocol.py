@@ -1,7 +1,9 @@
 """Provider-compatible message normalization and reasoning replay helpers."""
 
+import json
 import re
 from types import SimpleNamespace
+from urllib.parse import urlsplit
 
 
 _GEMINI_MODEL_PATTERN = re.compile(
@@ -15,8 +17,36 @@ def _is_gemini_model(model_name):
     return bool(_GEMINI_MODEL_PATTERN.search(str(model_name or "").strip()))
 
 
-def _sanitize_messages_for_gemini(messages, model_name):
-    """规范化消息格式以兼容 Gemini API（通过 Vercel / OpenRouter 网关时的特殊处理）。
+def is_google_ai_studio(api_url):
+    url = urlsplit(api_url or "")
+    return (url.hostname == "generativelanguage.googleapis.com"
+            and re.fullmatch(r"/v\d+(?:alpha|beta)?/openai/?", url.path) is not None)
+
+
+def google_thinking_settings(model_name, thinking):
+    """Build the JSON extensions passed to the OpenAI SDK's extra_body."""
+    model = model_name.strip().lower().removeprefix("models/")
+    config = {"include_thoughts": thinking}
+    settings = {"extra_body": {"google": {"thinking_config": config}}}
+    if model.startswith(("gemini-2.5-pro", "gemini-2.5-flash")) and "image" not in model:
+        lowest_budget = 128 if model.startswith("gemini-2.5-pro") else 0
+        config["thinking_budget"] = 24576 if thinking else lowest_budget
+    elif model.startswith(("gemini-3", "gemini-4", "gemini-robotics-er-2")) and "image" not in model:
+        supports_minimal = model.startswith((
+            "gemini-3-flash", "gemini-3.1-flash-lite", "gemini-3.5-flash-lite",
+            "gemini-3.6-flash", "gemini-robotics-er-2",
+        ))
+        lowest_level = "minimal" if supports_minimal else "low"
+        config["thinking_level"] = "high" if thinking else lowest_level
+    elif model in ("gemini-flash-latest", "gemini-flash-lite-latest", "gemini-pro-latest"):
+        settings["reasoning_effort"] = "high" if thinking else "minimal"
+    else:
+        return {}
+    return settings
+
+
+def _sanitize_messages_for_gemini(messages, model_name, api_url=""):
+    """规范化通过 Vercel / OpenRouter 等第三方网关发送的 Gemini 历史。
 
     处理三类 Gemini/Vertex 严格约束（OpenAI 容忍但 Gemini 会报 400）：
 
@@ -40,6 +70,8 @@ def _sanitize_messages_for_gemini(messages, model_name):
     只有 model_name 明确匹配 Gemini 时才做协议重写；模型名缺失、未知或
     属于其他模型时均原样传递。
     """
+    if is_google_ai_studio(api_url):
+        return _google_tool_history(messages)
     if not _is_gemini_model(model_name):
         return list(messages)
 
@@ -95,6 +127,65 @@ def _sanitize_messages_for_gemini(messages, model_name):
             result.append(m)
             i += 1
     return result
+
+
+def _google_tool_history(messages):
+    history = list(messages)
+    for index, message in enumerate(messages):
+        calls = message.get("tool_calls") if message.get("role") == "assistant" else None
+        if not calls:
+            continue
+        assistant = {key: value for key, value in message.items()
+                     if key not in ("reasoning_details", "reasoning_content", "reasoning")}
+        if not assistant.get("content"):
+            assistant.pop("content", None)
+        history[index] = assistant
+        end = index + 1
+        while end < len(messages) and messages[end].get("role") == "tool":
+            end += 1
+        replies = {reply["tool_call_id"]: reply for reply in messages[index + 1:end]}
+        ids = [call["id"] for call in calls]
+        # Agent 可能把跳过的结果附在批次末尾。按调用顺序回传完整批次。
+        if len(ids) == len(replies) == end - index - 1 and replies.keys() == set(ids):
+            history[index + 1:end] = [replies[call_id] for call_id in ids]
+    return history
+
+
+def google_tool_delta_key(index, call_id, keys_by_index, keys_by_id):
+    indexed_key = keys_by_index.get(index)
+    id_key = keys_by_id.get(call_id)
+    if indexed_key is not None and id_key is not None and indexed_key != id_key:
+        raise ValueError("Gemini 工具调用的 index 与 ID 不匹配")
+    key = indexed_key if indexed_key is not None else id_key
+    if key is None:
+        key = index if index is not None else call_id
+    if key is None or key == "":
+        raise ValueError("Gemini 工具调用分片缺少 index 和 ID")
+    if index is not None:
+        keys_by_index[index] = key
+    if call_id:
+        keys_by_id[call_id] = key
+    return key
+
+
+def normalize_google_tool_finish(message, finish_reason):
+    calls = getattr(message, "tool_calls", None)
+    if not calls:
+        return finish_reason
+    if finish_reason not in ("stop", "tool_calls"):
+        raise ValueError("Gemini 工具调用未正常结束")
+    seen = set()
+    for call in calls:
+        if not call.id or not call.function.name or call.id in seen:
+            raise ValueError("Gemini 工具调用需要函数名和唯一 ID")
+        seen.add(call.id)
+        try:
+            args = json.loads(call.function.arguments)
+        except (TypeError, ValueError) as error:
+            raise ValueError("Gemini 工具调用参数不是完整的 JSON") from error
+        if not isinstance(args, dict):
+            raise ValueError("Gemini 工具调用参数必须是 JSON 对象")
+    return "tool_calls"
 
 
 def _serialize_tool_calls(tool_calls):
@@ -154,7 +245,7 @@ def _reasoning_text_from_details(details):
     return "".join(parts)
 
 
-def _message_text_from_content_or_reasoning(message):
+def _message_text_from_content_or_reasoning(message, *, allow_reasoning=True):
     """Return visible content, falling back to provider reasoning fields.
 
     Some OpenAI-compatible gateways return HTTP 200 with empty ``content`` while
@@ -165,6 +256,8 @@ def _message_text_from_content_or_reasoning(message):
     content = getattr(message, "content", None)
     if content and str(content).strip():
         return str(content), "content"
+    if not allow_reasoning:
+        return "", "empty"
     for attr in ("reasoning", "reasoning_content"):
         value = getattr(message, attr, None)
         if value and str(value).strip():

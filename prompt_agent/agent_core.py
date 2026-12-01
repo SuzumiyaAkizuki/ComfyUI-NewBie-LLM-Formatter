@@ -49,7 +49,8 @@ from prompt_agent.diagnostics import (
 from prompt_agent.message_protocol import (
     _sanitize_messages_for_gemini, _serialize_tool_calls, _plain_data,
     _reasoning_text_from_details, _message_text_from_content_or_reasoning,
-    _assistant_tool_message, _usage_summary,
+    _assistant_tool_message, _usage_summary, google_tool_delta_key,
+    is_google_ai_studio, normalize_google_tool_finish,
 )
 from prompt_agent.output_parser import (
     parse_output, parse_anima_output, parse_newbie_output,
@@ -229,6 +230,10 @@ class PromptAgent:
 
     def _consume_completion_stream(self, stream, purpose):
         """Aggregate an OpenAI-compatible stream while printing reasoning live."""
+        google = is_google_ai_studio(getattr(self, "api_url", ""))
+        google_keys_by_index = {}
+        google_keys_by_id = {}
+        google_thought_open = False
         content_parts = []
         reasoning_parts = {"reasoning_content": [], "reasoning": []}
         reasoning_details = []
@@ -263,11 +268,25 @@ class PromptAgent:
                 continue
 
             content = getattr(delta, "content", None)
+            google_summary = None
+            if google and content:
+                metadata = (getattr(delta, "extra_content", None) or {}).get("google") or {}
+                if metadata.get("thought") is True:
+                    if content.startswith("<thought>"):
+                        google_thought_open = True
+                    google_summary, closing_tag, content = content.removeprefix("<thought>").partition("</thought>")
+                    if closing_tag:
+                        google_thought_open = False
+                elif google_thought_open:
+                    content = content.removeprefix("</thought>")
+                    google_thought_open = False
             if content:
                 content_parts.append(str(content))
 
             for field in ("reasoning_content", "reasoning"):
                 part = getattr(delta, field, None)
+                if field == "reasoning_content" and google_summary:
+                    part = google_summary
                 if not part:
                     continue
                 part = str(part)
@@ -297,14 +316,19 @@ class PromptAgent:
 
             for tool_delta in getattr(delta, "tool_calls", None) or []:
                 index = getattr(tool_delta, "index", None)
-                if index is None:
-                    index = len(tool_call_parts)
-                state = tool_call_parts.setdefault(index, {
+                call_id = getattr(tool_delta, "id", None)
+                if google:
+                    key = google_tool_delta_key(index, call_id, google_keys_by_index, google_keys_by_id)
+                else:
+                    key = index if index is not None else len(tool_call_parts)
+                state = tool_call_parts.setdefault(key, {
                     "id": "", "type": "function", "name": "", "arguments": "",
                     "extras": {}, "function_extras": {},
                 })
-                if getattr(tool_delta, "id", None):
-                    state["id"] = tool_delta.id
+                if call_id:
+                    if google and state["id"] and state["id"] != call_id:
+                        raise ValueError("Gemini 工具调用的 index 对应多个 ID")
+                    state["id"] = call_id
                 if getattr(tool_delta, "type", None):
                     state["type"] = tool_delta.type
                 function = getattr(tool_delta, "function", None)
@@ -315,9 +339,17 @@ class PromptAgent:
                         state["arguments"] += function.arguments
                 plain_delta = _plain_data(tool_delta)
                 if isinstance(plain_delta, dict):
-                    for key, value in plain_delta.items():
-                        if key not in ("index", "id", "type", "function") and value is not None:
-                            state["extras"][key] = value
+                    for field, value in plain_delta.items():
+                        if field in ("index", "id", "type", "function") or value is None:
+                            continue
+                        if google and field == "extra_content":
+                            previous = state["extras"].get(field, {})
+                            google_metadata = {**(previous.get("google") or {}), **(value.get("google") or {})}
+                            signature = (previous.get("google") or {}).get("thought_signature")
+                            if signature:
+                                google_metadata["thought_signature"] = signature
+                            value = {**previous, **value, "google": google_metadata}
+                        state["extras"][field] = value
                     plain_function = plain_delta.get("function")
                     if isinstance(plain_function, dict):
                         for key, value in plain_function.items():
@@ -328,8 +360,11 @@ class PromptAgent:
             print(file=sys.stderr, flush=True)
 
         tool_calls = []
-        for index in sorted(tool_call_parts):
-            state = tool_call_parts[index]
+        keys = tool_call_parts
+        if not google or all(isinstance(key, int) for key in tool_call_parts):
+            keys = sorted(tool_call_parts)
+        for key in keys:
+            state = tool_call_parts[key]
             tool_calls.append(SimpleNamespace(
                 id=state["id"],
                 type=state["type"],
@@ -384,13 +419,27 @@ class PromptAgent:
                 and isinstance(error, comfy.model_management.InterruptProcessingException)):
             raise error
 
+    def _prepare_non_stream_completion(self, response, purpose):
+        if is_google_ai_studio(getattr(self, "api_url", "")):
+            for choice in getattr(response, "choices", None) or []:
+                message = choice.message
+                content = message.content or ""
+                metadata = (getattr(message, "extra_content", None) or {}).get("google") or {}
+                summary, closing_tag, answer = content.removeprefix("<thought>").partition("</thought>")
+                if metadata.get("thought") is True or (content.startswith("<thought>") and closing_tag):
+                    message.reasoning_content = summary
+                    message.content = answer if closing_tag else ""
+        if getattr(self, "thinking", False):
+            self._log_non_stream_reasoning(response, purpose)
+        return response
+
     def _create_completion_once(self, *, purpose="LLM", **kwargs):
         """执行一次逻辑请求，并保留 thinking 流式到非流式的兼容回退。"""
         check_interrupted(self)
         if getattr(self, "_standalone", False):
             self._trace("request", status="running", title="模型思考中" if self.thinking else "请求模型", summary=purpose)
         if not getattr(self, "thinking", False):
-            return create_with_search_images(self, **kwargs)
+            return self._prepare_non_stream_completion(create_with_search_images(self, **kwargs), purpose)
 
         try:
             stream = create_with_search_images(self, stream=True, **kwargs)
@@ -409,15 +458,12 @@ class PromptAgent:
                 f"{format_agent_error_summary(stream_error)}{log_hint}"
             )
             check_interrupted(self)
-            response = create_with_search_images(self, **kwargs)
-            self._log_non_stream_reasoning(response, purpose)
-            return response
+            return self._prepare_non_stream_completion(create_with_search_images(self, **kwargs), purpose)
 
         # A few compatibility layers ignore stream=True and return a normal response.
         choices = getattr(stream, "choices", None)
         if choices and getattr(choices[0], "message", None) is not None:
-            self._log_non_stream_reasoning(stream, purpose)
-            return stream
+            return self._prepare_non_stream_completion(stream, purpose)
         try:
             return self._consume_completion_stream(stream, purpose)
         except _StreamUnavailableError as stream_error:
@@ -434,22 +480,31 @@ class PromptAgent:
                 f"{format_agent_error_summary(stream_error)}{log_hint}"
             )
             check_interrupted(self)
-            response = create_with_search_images(self, **kwargs)
-            self._log_non_stream_reasoning(response, purpose)
-            return response
+            return self._prepare_non_stream_completion(create_with_search_images(self, **kwargs), purpose)
 
         finally:
             close = getattr(stream, "close", None)
             if callable(close):
                 close()
 
+    def _checked_completion(self, purpose, **kwargs):
+        response = _check_completion_filter(self._create_completion_once(purpose=purpose, **kwargs))
+        if is_google_ai_studio(getattr(self, "api_url", "")):
+            for choice in getattr(response, "choices", None) or []:
+                choice.finish_reason = normalize_google_tool_finish(choice.message, choice.finish_reason)
+        return response
+
     def _create_completion(self, *, purpose="LLM", **kwargs):
         """统一 LLM 调用入口：失败后按 1s/2s/4s 指数退避重试三次。"""
         from prompt_agent.output_contract import MARKER, response_format_settings, format_rejected
+        api_url = getattr(self, "api_url", "")
+        model_name = getattr(self, "model_name", kwargs.get("model"))
+        if "messages" in kwargs:
+            kwargs["messages"] = _sanitize_messages_for_gemini(kwargs["messages"], model_name, api_url)
         if any(m.get("role") == "system" and MARKER in str(m.get("content", ""))
                for m in kwargs.get("messages", [])):
             kwargs.update(response_format_settings(
-                getattr(self, "api_url", ""), getattr(self, "model_name", ""),
+                api_url, model_name or "",
                 has_tools=bool(kwargs.get("tools"))))
         log_path = None
         filtered_request = False
@@ -457,14 +512,14 @@ class PromptAgent:
         for attempt in range(1, max_attempts + 1):
             check_interrupted(self)
             try:
-                return _check_completion_filter(self._create_completion_once(purpose=purpose, **kwargs))
+                return self._checked_completion(purpose, **kwargs)
             except Exception as error:
                 self._raise_if_interrupted(error)
                 if kwargs.get("response_format") and format_rejected(error):
                     _log_warn("平台拒绝 JSON 参数，改用提示词 JSON 约束")
                     kwargs.pop("response_format")
                     try:
-                        return _check_completion_filter(self._create_completion_once(purpose=purpose, **kwargs))
+                        return self._checked_completion(purpose, **kwargs)
                     except Exception as fallback_error:
                         self._raise_if_interrupted(fallback_error)
                         error = fallback_error
@@ -535,8 +590,7 @@ class PromptAgent:
                 {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + b64}},
             ]
 
-        # 查询重写强制关闭思考，不继承主 Agent 的 reasoning/thinking 设置。
-        # 测试或旧式手工构造的 PromptAgent 可能没有该属性，此时安全回退为空参数。
+        # 查询重写独立使用模型的最低思考档位。
         rewrite_extra_body = getattr(self, "_rewrite_extra_body", {})
         # 尝试两次：第一次显式关闭 reasoning，若网关不接受该参数则去掉后重试。
         extra_body_list = [rewrite_extra_body]
@@ -556,7 +610,9 @@ class PromptAgent:
                     extra_body=extra_body,
                 )
                 choice = resp.choices[0]
-                raw, source = _message_text_from_content_or_reasoning(choice.message)
+                raw, source = _message_text_from_content_or_reasoning(
+                    choice.message, allow_reasoning=not is_google_ai_studio(getattr(self, "api_url", "")),
+                )
                 if source != "content" and source != "empty":
                     _log(f"查询重写使用 {source} 字段解析响应")
                 if not raw or not raw.strip():
@@ -1196,6 +1252,7 @@ class PromptAgent:
             self.mode, self.config, max_rounds=max_rounds,
             model_name=getattr(self, "model_name", None),
             enable_web_search=self.web_search_enabled,
+            api_url=getattr(self, "api_url", ""),
         )
         messages = [{"role": "system", "content": system_content}]
 
@@ -1267,6 +1324,7 @@ class PromptAgent:
             self.mode, self.config, max_rounds=max_rounds,
             model_name=getattr(self, "model_name", None),
             enable_web_search=self.web_search_enabled,
+            api_url=getattr(self, "api_url", ""),
         )
         # 复用模型输入规范；最终提交方式由本地工具契约规定。
         spec = baseline.get("format_spec")

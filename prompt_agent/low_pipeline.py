@@ -40,6 +40,7 @@ def fallback_normal(agent, user_text, image):
     system_content, fu, fa = get_agent_system_prompt(
         agent.mode, agent.config,
         model_name=getattr(agent, "model_name", None),
+        api_url=getattr(agent, "api_url", ""),
     )
     messages = [{"role": "system", "content": system_content}]
     if fu and fa:

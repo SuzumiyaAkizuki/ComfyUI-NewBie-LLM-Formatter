@@ -4,7 +4,7 @@ import json
 from copy import deepcopy
 
 from prompt_agent.execution_context import check_interrupted
-from prompt_agent.message_protocol import _assistant_tool_message, _sanitize_messages_for_gemini, _serialize_tool_calls
+from prompt_agent.message_protocol import _assistant_tool_message, _serialize_tool_calls
 from prompt_agent.output_contract import SCHEMA, parse_envelope
 
 
@@ -43,7 +43,7 @@ def complete_formatter_output(agent, messages, *, purpose="最终结果提交", 
         check_interrupted(agent)
         response = agent._create_completion(
             purpose=purpose, model=agent.model_name,
-            messages=_sanitize_messages_for_gemini(messages, getattr(agent, "model_name", None)),
+            messages=list(messages),
             tools=[FINAL_OUTPUT_TOOL], tool_choice={"type": "function", "function": {"name": FINAL_TOOL_NAME}},
             temperature=0.7, extra_body=agent._extra_body)
         if response.usage:

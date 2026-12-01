@@ -5,7 +5,7 @@ Agent 模式专用提示词。
 """
 
 from prompt_agent.output_contract import output_instruction, normalize_fewshot
-from prompt_agent.message_protocol import _is_gemini_model
+from prompt_agent.message_protocol import _is_gemini_model, is_google_ai_studio
 from prompt_agent.prompt_formats import get_format_context, get_system_additions
 
 QUERY_REWRITE_PROMPT = """
@@ -194,7 +194,7 @@ _WEB_SEARCH_PROMPT = """
 """
 
 
-def get_agent_system_prompt(mode, config, max_rounds=None, model_name=None, enable_web_search=False):
+def get_agent_system_prompt(mode, config, max_rounds=None, model_name=None, enable_web_search=False, *, api_url=""):
     """
     构建 Agent 模式的完整系统提示词。
     Args:
@@ -251,7 +251,7 @@ def get_agent_system_prompt(mode, config, max_rounds=None, model_name=None, enab
         system_content += "\n\n" + _WEB_SEARCH_PROMPT.strip()
 
     jailbreaker = config.get("gemini_jailbreaker", "")
-    if jailbreaker and _is_gemini_model(model_name):
+    if jailbreaker and _is_gemini_model(model_name) and not is_google_ai_studio(api_url):
         system_content = f"{jailbreaker}\n\n{system_content}"
 
     if artists_anima:

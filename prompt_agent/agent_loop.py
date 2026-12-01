@@ -13,7 +13,7 @@ from prompt_agent.diagnostics import (
     format_agent_error_summary, write_agent_error_log as _default_error_writer,
 )
 from prompt_agent.message_protocol import (
-    _sanitize_messages_for_gemini, _serialize_tool_calls, _plain_data,
+    _serialize_tool_calls, _plain_data,
     _assistant_tool_message,
 )
 from prompt_agent.tools import get_tools
@@ -78,7 +78,7 @@ def complete_moss_output(agent, messages, content=None):
             "本阶段不要重新搜索标签。" + INSPECTION_RULES)
         messages.append({"role": "user", "content": instruction})
         request_args = dict(model=agent.model_name,
-            messages=_sanitize_messages_for_gemini(messages, getattr(agent, "model_name", None)),
+            messages=list(messages),
             temperature=0.7, extra_body=agent._extra_body)
         if not available:
             available = [t for t in agent._get_available_tools() if t["function"]["name"] in {
@@ -178,12 +178,9 @@ def run_agent_loop(agent, messages, max_rounds, provided_norm,
             available_tools = [t for t in available_tools if t["function"]["name"] != FINAL_TOOL_NAME] + [FINAL_OUTPUT_TOOL]
         _log(f"LLM 请求: {len(available_tools)} tools available, {len(messages)} messages")
 
-        sanitized_messages = _sanitize_messages_for_gemini(
-            messages, getattr(self, "model_name", None),
-        )
         request_args = {
             "model": self.model_name,
-            "messages": sanitized_messages,
+            "messages": list(messages),
             "tools": available_tools,
             "tool_choice": "auto",
             "temperature": 0.7,
