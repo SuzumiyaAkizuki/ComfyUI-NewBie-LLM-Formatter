@@ -3,3 +3,4 @@ lxml
 numpy
 Pillow
 httpx
+httpx-sse>=0.4.3,<0.5

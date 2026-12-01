@@ -5,8 +5,9 @@ from prompt_agent.execution_context import check_interrupted
 
 from prompt_agent.output_contract import output_instruction
 from prompt_agent.moss_layout import layout_search_text
-from prompt_agent.prompt_formats import get_format_spec, get_system_additions
+from prompt_agent.prompt_formats import get_format_context, get_system_additions
 from prompt_agent.agent_loop import complete_moss_output
+from prompt_agent.final_output import complete_formatter_output
 from prompt_agent import utils
 from prompt_agent.agent_prompts import LOW_ASSEMBLY_PROMPT
 from prompt_agent.console import (
@@ -25,7 +26,7 @@ except ImportError:
 
 
 def get_output_format_section(agent):
-    sections = [get_format_spec(agent.mode)]
+    sections = [get_format_context(agent.mode)]
     additions = get_system_additions(agent.mode, getattr(agent, "config", {}))
     if additions:
         sections.append(additions)
@@ -57,12 +58,7 @@ def fallback_normal(agent, user_text, image):
         if agent.mode == "MOSS":
             content = complete_moss_output(agent, messages)
         else:
-            resp = agent._create_completion(
-                purpose="回退生成",
-                model=agent.model_name, messages=messages,
-                temperature=0.7, extra_body=agent._extra_body,
-            )
-            content = resp.choices[0].message.content or ""
+            content = complete_formatter_output(agent, messages, purpose="回退生成")
     except Exception as e:
         _log_error(f"回退模式 LLM 调用失败: {format_agent_error_summary(e)}")
         raise
@@ -215,14 +211,7 @@ def assemble_low_output(agent, all_tag_names, tag_cn_map, user_text, user_tags, 
         if agent.mode == "MOSS":
             content = complete_moss_output(agent, assembly_messages)
         else:
-            resp = agent._create_completion(
-                purpose="最终提示词组装",
-                model=agent.model_name, messages=assembly_messages,
-                temperature=0.7, extra_body=agent._extra_body,
-            )
-            content = resp.choices[0].message.content or ""
-            if resp.usage:
-                agent._log_token_usage(resp.usage)
+            content = complete_formatter_output(agent, assembly_messages, purpose="最终提示词组装")
     except Exception as e:
         _log_error(f"组装阶段 LLM 调用失败: {format_agent_error_summary(e)}")
         raise
@@ -292,10 +281,12 @@ def run_low_continuation(agent, user_text, baseline, edit):
     seen = set()
     candidate_tags = [t for t in candidate_tags if not (t in seen or seen.add(t))]
 
-    if agent.mode != "NewBie":
-        fmt_hint = "必须返回 xml_out/text_out JSON，text_out 写完整设计说明。"
+    if agent.mode == "MOSS":
+        fmt_hint = "调用 compile_moss_prompt 同时提交 draft 和 text_out，由后端交付 xml_out/text_out JSON；text_out 重点说明本轮变动及涉及英文内容的中文翻译，无需复述结果。"
+    elif agent.mode != "NewBie":
+        fmt_hint = "调用 submit_final_output 提交 xml_out 和 text_out，text_out 重点说明本轮变动及涉及英文内容的中文翻译，不要直接输出 JSON。"
     else:
-        fmt_hint = "返回 xml_out/text_out JSON，xml_out 保存完整 `<img>` XML，text_out 保存中文翻译。"
+        fmt_hint = "调用 submit_final_output，xml_out 保存完整 `<img>` XML，text_out 重点说明本轮变动及涉及英文内容的中文翻译。"
     revise_directive = (
         "用户在上一轮提示词（见上文 user 消息）的基础上做了修改。"
         "修改后的完整提示词如下：\n"
@@ -306,9 +297,10 @@ def run_low_continuation(agent, user_text, baseline, edit):
     revise_directive += (
         "\n\n请对比修改前后的两段提示词，在上一轮输出的基础上进行**最小化修订**："
         "只改动与变化直接相关的标签，"
-        "其余标签与上一轮输出逐字保持一致。直接输出修订后的完整结果。"
+        "其余标签与上一轮输出逐字保持一致。通过本模式指定的工具提交修订后的完整提示词及本轮中文说明。"
         + fmt_hint
-        + "禁止新增任何额外标题或说明段（如「改动说明」），禁止输出关于你做了哪些改动的解释。"
+        + "text_out 按本轮变动组织，不要求沿用上一轮的结构或标题，无需重复说明未变化的内容。"
+        "不要在消息正文复述最终结果。"
     )
 
     output_format = LOW_ASSEMBLY_PROMPT.format(
@@ -324,14 +316,7 @@ def run_low_continuation(agent, user_text, baseline, edit):
         if agent.mode == "MOSS":
             content = complete_moss_output(agent, messages)
         else:
-            resp = agent._create_completion(
-                purpose="增量修订",
-                model=agent.model_name, messages=messages,
-                temperature=0.7, extra_body=agent._extra_body,
-            )
-            content = resp.choices[0].message.content or ""
-            if resp.usage:
-                agent._log_token_usage(resp.usage)
+            content = complete_formatter_output(agent, messages, purpose="增量修订")
     except Exception as e:
         _log_error(f"Low 修订 LLM 调用失败: {format_agent_error_summary(e)}")
         raise

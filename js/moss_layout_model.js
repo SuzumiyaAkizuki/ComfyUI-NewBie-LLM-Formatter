@@ -58,14 +58,14 @@ export function validBox(box, width, height) {
     box[0] >= 0 && box[1] >= 0 && box[0] < box[2] && box[1] < box[3] && box[2] <= width && box[3] <= height;
 }
 
-export function errorsFor(state) {
+export function errorsFor(state, { allowEmptyCaptions = false } = {}) {
   const errors = [];
   if (!validDimension(state.width) || !validDimension(state.height)) errors.push("宽高必须是 16 的正整数倍。");
-  if (!state.summary.trim()) errors.push("请填写全局描述。");
+  if (!allowEmptyCaptions && !state.summary.trim()) errors.push("请填写全局描述。");
   if (!state.items.length) errors.push("在画布拖拽画框，或点击“坐标新增”。");
   state.items.forEach((item, i) => {
     if (!validBox(item.bbox, state.width, state.height)) errors.push(`元素 ${i + 1} 的坐标越界或面积非正。`);
-    if (!item.caption.trim()) errors.push(`元素 ${i + 1} 请填写描述。`);
+    if (!allowEmptyCaptions && !item.caption.trim()) errors.push(`元素 ${i + 1} 请填写描述。`);
     if (item.label === "text" && !item.text?.trim()) errors.push(`元素 ${i + 1} 请填写实际可见文字。`);
   });
   return errors;

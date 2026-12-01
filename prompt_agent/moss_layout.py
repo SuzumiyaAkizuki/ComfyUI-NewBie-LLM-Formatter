@@ -1,9 +1,11 @@
-"""Editor transport and layout guards; coordinate compilation stays in MCP."""
+"""Editor transport and layout guards."""
 
 from copy import deepcopy
 import hashlib
 import json
 import math
+
+from prompt_agent.moss_prompt import validate_layout
 
 
 LAYOUT_INSTRUCTION = """[MOSS_LAYOUT_INPUT]
@@ -17,51 +19,17 @@ LAYOUT_INSTRUCTION = """[MOSS_LAYOUT_INPUT]
 """
 
 
-def validate_draft(draft):
-    """Validate user input before any remote request; return an independent copy."""
-    if not isinstance(draft, dict):
-        raise ValueError("Layout 必须是 JSON 对象")
-    _check_fields(draft, {"width", "height", "bbox_coord_space", "bbox_format", "summary", "items"}, "Layout")
-    for axis in ("width", "height"):
-        n = draft.get(axis)
-        if type(n) is not int or n <= 0 or n % 16:
-            raise ValueError(f"画布 {axis} 必须是 16 的正整数倍")
-    if draft.get("bbox_coord_space") != "abs" or draft.get("bbox_format") != "xyxy":
-        raise ValueError("Layout 草稿必须使用原始像素 abs/xyxy 坐标")
-    summary = draft.get("summary")
-    if not isinstance(summary, dict) or not _nonempty(summary.get("caption")):
-        raise ValueError("请填写全局描述")
-    _check_fields(summary, {"caption", "meta", "canvas", "palette"}, "全局描述")
-    if "canvas" in summary and summary["canvas"] not in ("single", "multi_panel", "collage"):
-        raise ValueError("summary.canvas 必须为 single、multi_panel 或 collage")
-    _check_arrays(summary, ("meta", "palette"), "全局描述")
-    items = draft.get("items")
-    if not isinstance(items, list) or not items:
-        raise ValueError("请至少添加一个布局元素")
-    for i, item in enumerate(items, 1):
-        prefix = f"元素 {i}"
-        if not isinstance(item, dict) or item.get("label") not in ("character", "object", "text"):
-            raise ValueError(f"{prefix} 的类型必须为人物、物体或文字")
-        _check_fields(item, {"id", "label", "caption", "bbox", "text", "tags", "palette"}, prefix)
-        _check_arrays(item, ("tags", "palette"), prefix)
-        if not _nonempty(item.get("caption")):
-            raise ValueError(f"{prefix} 请填写描述")
-        if item["label"] == "text" and not _nonempty(item.get("text")):
-            raise ValueError(f"{prefix} 请填写实际可见文字")
-        box = item.get("bbox")
-        if (not isinstance(box, list) or len(box) != 4 or any(
-                type(v) not in (int, float) or not math.isfinite(v) for v in box)):
-            raise ValueError(f"{prefix} 的 bbox 必须包含四个有限数值")
-        x1, y1, x2, y2 = box
-        if not (0 <= x1 < x2 <= draft["width"] and 0 <= y1 < y2 <= draft["height"]):
-            raise ValueError(f"{prefix} 的 bbox 越界或面积非正，请检查坐标")
-    # Editor metadata must never enter a model-facing draft.
-    clean = {key: deepcopy(draft[key]) for key in (
-        "width", "height", "bbox_coord_space", "bbox_format", "summary", "items")}
-    for item in clean["items"]:
-        item.pop("id", None)
-        if item["label"] != "text":
-            item.pop("text", None)
+def validate_draft(draft, *, allow_empty_captions=False, allow_incomplete=False):
+    """Copy an editor draft, strip editor metadata and check the compiler rules."""
+    clean = deepcopy(draft)
+    items = clean.get("items") if isinstance(clean, dict) else None
+    if isinstance(items, list):
+        for item in items:
+            if isinstance(item, dict):
+                item.pop("id", None)
+                if item.get("label") != "text":
+                    item.pop("text", None)
+    validate_layout(clean, allow_empty_captions=allow_empty_captions, allow_incomplete=allow_incomplete)
     return clean
 
 

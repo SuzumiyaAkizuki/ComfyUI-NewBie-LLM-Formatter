@@ -5,10 +5,10 @@ the current canvas is attached afresh on every turn, never reconstructed from hi
 """
 from copy import deepcopy
 import json
-import re
+from threading import Lock
 
 from prompt_agent.agent_core import PromptAgent
-from prompt_agent.moss_layout import validate_draft
+from prompt_agent.execution_context import check_interrupted
 
 
 CANVAS_RULES = """\n[CANVAS_CONVERSATION_RULES]
@@ -20,41 +20,9 @@ CANVAS_RULES = """\n[CANVAS_CONVERSATION_RULES]
 """
 
 
-def polish_only(request, explicit=False):
-    # Deliberately bounded: explicit UI lock is the reliable alternative to wording.
-    return explicit or bool(re.search(
-        r"(?:仅|只)(?:润色|扩写|修改描述)|保留构图|不(?:改|调整|改变)(?:画框|布局|构图)|only\s+(?:polish|rephrase)",
-        request, re.I))
-
-
 def canvas_input(state, request, locked=False):
-    if locked:
-        from prompt_agent.layout_tasks import state_draft
-        draft = state_draft(state)
-    else:
-        draft = {"width": state["width"], "height": state["height"],
-                 "bbox_coord_space": "abs", "bbox_format": "xyxy",
-                 "summary": {**state.get("summary_extra", {}), "caption": state.get("summary", "")},
-                 "items": deepcopy(state.get("items", []))}
-        # Unfinished descriptions are legitimate editor input. Validate geometry
-        # and schema with temporary nonempty text, but send the actual blanks.
-        check = deepcopy(draft)
-        if not isinstance(check["summary"]["caption"], str):
-            raise ValueError("全局描述必须为字符串")
-        check["summary"]["caption"] = check["summary"]["caption"] or "pending"
-        for item in check["items"]:
-            if not isinstance(item.get("caption"), str):
-                raise ValueError("元素描述必须为字符串")
-            item["caption"] = item["caption"].strip() or "pending"
-            if item.get("label") == "text" and not item.get("text"):
-                item["text"] = "pending"
-        if not check["items"]:
-            check["items"] = [{"label": "object", "caption": "pending", "bbox": [0, 0, 1, 1]}]
-        validate_draft(check)
-        for item in draft["items"]:
-            item.pop("id", None)
-            if item["label"] != "text":
-                item.pop("text", None)
+    from prompt_agent.layout_tasks import state_draft
+    draft = state_draft(state, allow_empty_captions=True, allow_incomplete=not locked)
     text = ("必须使用Layout模式，禁止使用caption模式。\n"
             f"当前画布宽度：{state['width']} px；高度：{state['height']} px。\n\n"
             + request + CANVAS_RULES)
@@ -65,12 +33,43 @@ def canvas_input(state, request, locked=False):
 
 
 class LayoutConversationAgent(PromptAgent):
+    def _format_tool_directive(self):
+        cached = getattr(self, "_layout_format_cache", None)
+        if not cached:
+            return super()._format_tool_directive()
+        return ("\n\n## 格式规范复用\n"
+                f"当前已缓存 art_profile={cached['art_profile']} 的 MOSS 规范，完整内容见系统消息。"
+                "本轮沿用该艺术规范时直接使用，不调用 get_moss_image_format；"
+                "只有本轮需求切换艺术规范时才调用该工具，并传入新的 art_profile。"
+                "Danbooru 标签仍按未覆盖的视觉维度检索。")
+
+    def _execute_tool(self, name, args):
+        if name != "get_moss_image_format":
+            return super()._execute_tool(name, args)
+        check_interrupted(self)
+        profile = args.get("art_profile")
+        if profile is None:
+            profile = "illustration"
+        with self.__dict__.setdefault("_layout_format_lock", Lock()):
+            check_interrupted(self)
+            cached = getattr(self, "_layout_format_cache", None)
+            if cached and cached["art_profile"] == profile:
+                return cached["spec"]
+            result = super()._execute_tool(name, args)
+            if profile in ("illustration", "graphic_design") and isinstance(result, str) and result.strip():
+                self._layout_format_cache = {"art_profile": profile, "spec": result}
+            return result
+
     def _store_baseline(self, *args, **kwargs):
         # Layout sessions never read/write the ordinary Formatter's diff baseline.
         pass
 
     def _build_cold_run(self, user_text, image):
         messages, rounds, provided = super()._build_cold_run(user_text, image)
+        cached = getattr(self, "_layout_format_cache", None)
+        if cached:
+            messages[0]["content"] += ("\n\n## 当前画板缓存的 MOSS 规范\n"
+                f"art_profile={cached['art_profile']}\n" + cached["spec"])
         messages[-1:-1] = deepcopy(self._layout_history)
         return messages, rounds, provided
 

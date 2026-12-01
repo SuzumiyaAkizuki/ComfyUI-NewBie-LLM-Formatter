@@ -5,6 +5,10 @@ class AgentCancelled(Exception):
     pass
 
 
+class ContentFilterRetryExhausted(RuntimeError):
+    """A filtered completion exhausted its request retry budget."""
+
+
 def check_interrupted(agent):
     event = getattr(agent, "_cancel_event", None)
     if event is not None:

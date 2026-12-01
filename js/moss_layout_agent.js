@@ -207,7 +207,7 @@ export function createAgentPanel({ root, inspector, settingsHost, getState, upda
     run.disabled = running || referenceLoading || !config?.api_configured || !a.model || (!a.request.trim() && !reference) ||
       !validDimension(state.width) || !validDimension(state.height) ||
       state.items.some(item => !validBox(item.bbox, state.width, state.height)) ||
-      (a.lock_layout && errorsFor(state).length > 0);
+      (a.lock_layout && errorsFor(state, { allowEmptyCaptions: true }).length > 0);
     runLabel.textContent = running ? "Agent 运行中…" : "运行 Agent"; spinner.hidden = !running;
     run.setAttribute("aria-busy", String(running)); cancel.hidden = !state.task;
     cancel.disabled = state.task?.cancelling === true;

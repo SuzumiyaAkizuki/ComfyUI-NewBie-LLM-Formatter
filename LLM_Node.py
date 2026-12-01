@@ -9,7 +9,7 @@ from prompt_agent.agent_core import (
 )
 from prompt_agent.agent_trace import emit_agent_trace
 from prompt_agent import utils
-from prompt_agent.prompt_formats import get_format_spec, get_system_additions
+from prompt_agent.prompt_formats import get_format_context, get_system_additions
 from prompt_agent.output_contract import output_instruction, normalize_fewshot, response_format_settings, format_rejected
 import comfy.utils
 import comfy.model_management
@@ -208,7 +208,7 @@ class LLM_Prompt_Formatter:
         Returns (system_content, fewshot_user, fewshot_assistant, gemma_prompt, is_anima).
         """
         is_anima = (mode == "Anima")
-        system_content = get_format_spec(mode)
+        system_content = get_format_context(mode)
         if mode == "MOSS":
             fewshot_user = config.get("fewshot_user_moss", "")
             fewshot_assistant = config.get("fewshot_assistant_moss", "")
@@ -374,7 +374,6 @@ class LLM_Prompt_Formatter:
                 print(f"{BColors.FAIL}[LLM_Prompt_Formatter]: API KEY 缺失！请在 LPF_config.json 中配置。{BColors.ENDC}")
                 raise RuntimeError(f"LLM_Prompt_Formatter failed: API KEY 缺失！请在 LPF_config.json 中配置")
 
-            client = OpenAI(api_key=final_key, base_url=final_url)
             messages_list = self._build_normal_messages(
                 system_content, fewshot_user, fewshot_assistant, user_text, image
             )
@@ -387,54 +386,14 @@ class LLM_Prompt_Formatter:
                 content = complete_moss_output(agent, messages_list)
                 return self._parse_normal_output(content, is_anima, gemma_prompt, mode=mode)
 
-            extra_body = self.get_platform_settings(final_url, model_name, thinking)
-            output_settings = response_format_settings(final_url, model_name)
-            max_retries = 3
-            pbar = comfy.utils.ProgressBar(max_retries + 1, node_id=unique_id)
-
-            for attempt in range(max_retries + 1):
-                comfy.model_management.throw_exception_if_processing_interrupted()
-                pbar.update_absolute(attempt + 1)
-                try:
-                    response = client.chat.completions.create(
-                        model=model_name, messages=messages_list,
-                        temperature=0.7, extra_body=extra_body, **output_settings,
-                    )
-                    usage = response.usage
-                    print(f"[LLM_Prompt_Formatter]: Tokens: {usage.prompt_tokens} input + {usage.completion_tokens} output = {usage.total_tokens} used.")
-                    full_response = response.choices[0].message.content
-
-                    # 检查响应是否为空
-                    reasoning_present = (
-                        hasattr(response.choices[0].message, 'reasoning') and response.choices[0].message.reasoning
-                    ) or (
-                        hasattr(response.choices[0].message, 'reasoning_content') and response.choices[0].message.reasoning_content
-                    )
-                    if full_response is None:
-                        if not reasoning_present:
-                            raise ValueError("LLM API 返回了 NoneType (返回内容为空)。")
-                        full_response = ""
-
-                    # 提取思考/推理内容
-                    full_response, _reasoning = self._extract_reasoning(response, full_response, thinking)
-
-                    # 解析输出
-                    return self._parse_normal_output(full_response, is_anima, gemma_prompt, mode=mode)
-
-                except comfy.model_management.InterruptProcessingException:
-                    raise
-                except Exception as inner_e:
-                    if output_settings and format_rejected(inner_e):
-                        print("[LLM_Prompt_Formatter]: 平台拒绝 JSON 参数，改用提示词 JSON 约束。")
-                        output_settings = {}
-                    err_msg = str(inner_e).lower()
-                    if any(kw in err_msg for kw in ["api key", "authentication", "401", "unauthorized"]):
-                        raise inner_e
-                    if attempt < max_retries:
-                        print(f"{BColors.WARNING}[LLM_Prompt_Formatter]: 遇到网络抖动或API报错 ({inner_e})，正在进行第 {attempt + 1} 次重试...{BColors.ENDC}")
-                        continue
-                    else:
-                        raise inner_e
+            from prompt_agent.final_output import complete_formatter_output
+            agent = PromptAgent(final_key, final_url, model_name, mode, thinking,
+                                config, effort="Close", unique_id=unique_id)
+            try:
+                content = complete_formatter_output(agent, messages_list, purpose="普通模式最终结果")
+                return self._parse_normal_output(content, is_anima, gemma_prompt, mode=mode)
+            finally:
+                agent.llm.close()
 
         except comfy.model_management.InterruptProcessingException:
             raise

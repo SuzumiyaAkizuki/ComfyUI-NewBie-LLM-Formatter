@@ -4,6 +4,7 @@ import json
 from urllib.parse import urlsplit
 
 from prompt_agent.console import _log_warn
+from prompt_agent.layout_inspection import downgrade_image_input, image_input_unsupported, text_only_messages
 
 MAX_SEARCH_IMAGES = 3
 
@@ -70,17 +71,6 @@ def with_search_images(messages):
     return prepared
 
 
-def _image_rejected(error):
-    status = getattr(error, "status_code", None)
-    if status is not None and status not in (400, 415, 422):
-        return False
-    return any(word in str(error).lower() for word in (
-        "image", "vision", "multimodal", "multi-modal", "media", "图片", "多模态",
-        "content must be a string", "content must be string", "expected a string",
-        "content should be a string", "content: str type expected",
-    ))
-
-
 def _close(stream):
     close = getattr(stream, "close", None)
     if callable(close):
@@ -97,21 +87,33 @@ def create_with_search_images(owner, **kwargs):
     handling. Iteration fallback is allowed only before any chunk is forwarded.
     """
     original = kwargs.get("messages", [])
-    prepared = with_search_images(original)
+    text_only = getattr(owner, "mode", None) == "MOSS" and getattr(owner, "_moss_text_only", False) is True
+    if text_only:
+        original = text_only_messages(original)
+        kwargs = {**kwargs, "messages": original}
+    prepared = original if text_only else with_search_images(original)
     has_images = len(prepared) != len(original)
     create = owner.llm.chat.completions.create
 
-    def fallback():
-        _log_warn("搜索图片输入失败，改用图片文字描述重试")
-        return create(**kwargs)
+    def fallback_args(error):
+        if not image_input_unsupported(error):
+            return None
+        if downgrade_image_input(owner, prepared):
+            return {**kwargs, "messages": text_only_messages(prepared)}
+        if has_images:
+            _log_warn("模型不接受搜索配图，改用搜索结果中的文字说明重试")
+            return kwargs
+        return None
 
+    fallback_available = True
     try:
         response = create(**{**kwargs, "messages": prepared})
     except Exception as error:
-        if not has_images or not _image_rejected(error):
+        degraded = fallback_args(error)
+        if degraded is None:
             raise
-        response = fallback()
-        has_images = False
+        response = create(**degraded)
+        fallback_available = False
     choices = getattr(response, "choices", None)
     if not kwargs.get("stream") or (choices and getattr(choices[0], "message", None) is not None):
         return response
@@ -125,11 +127,14 @@ def create_with_search_images(owner, **kwargs):
                     started = True
                     yield chunk
             except Exception as error:
-                if started or not has_images or not _image_rejected(error):
+                if started or not fallback_available:
+                    raise
+                degraded = fallback_args(error)
+                if degraded is None:
                     raise
                 _close(current)
                 current = None
-                current = fallback()
+                current = create(**degraded)
                 yield from current
         finally:
             _close(current)

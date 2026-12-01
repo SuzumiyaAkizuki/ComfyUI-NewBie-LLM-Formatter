@@ -5,7 +5,7 @@ LLM_Prompt_Formatter 的 Agent 编排入口与兼容门面。
 """
 
 from __future__ import annotations
-from prompt_agent.execution_context import AgentCancelled, check_interrupted
+from prompt_agent.execution_context import AgentCancelled, ContentFilterRetryExhausted, check_interrupted
 from prompt_agent.tool_retry import tool_context
 
 import json
@@ -80,6 +80,21 @@ class _StreamUnavailableError(RuntimeError):
     """Raised only when a streaming request fails before its first chunk."""
 
 
+class _ContentFilteredResponse(RuntimeError):
+    def __init__(self, response):
+        super().__init__("模型返回 content-filter，当前响应不可交付")
+        self.completion_response = _plain_data(response)
+        self.finish_reason = "content-filter"
+
+
+def _check_completion_filter(response):
+    for choice in getattr(response, "choices", None) or []:
+        reason = str(getattr(choice, "finish_reason", "")).lower().replace("-", "_")
+        if reason == "content_filter":
+            raise _ContentFilteredResponse(response)
+    return response
+
+
 def write_agent_error_log(
         error, *, context=None, completion_args=None, completion_response=None,
         log_path=None):
@@ -136,7 +151,7 @@ class PromptAgent:
         if self.enable_web_search and effort in ("Medium", "High") and not self.web_search_enabled:
             _log_warn("联网搜索未启用：请在 LPF_config.json 中填写 tavily_api_key。")
         self._effort_cfg = _EFFORT_CONFIG.get(effort, _EFFORT_CONFIG["Medium"])
-        self.llm = OpenAI(api_key=api_key, base_url=api_url)
+        self.llm = OpenAI(api_key=api_key, base_url=api_url, max_retries=0)
         from LLM_Node import get_platform_settings
         self._extra_body = get_platform_settings(self.api_url, self.model_name, self.thinking)
         # 查询重写是结构化预处理任务，无论主 Agent 是否开启思考，始终使用
@@ -363,7 +378,7 @@ class PromptAgent:
 
     @staticmethod
     def _raise_if_interrupted(error):
-        if isinstance(error, AgentCancelled):
+        if isinstance(error, (AgentCancelled, ContentFilterRetryExhausted)):
             raise error
         if (_COMFY_AVAILABLE
                 and isinstance(error, comfy.model_management.InterruptProcessingException)):
@@ -437,33 +452,43 @@ class PromptAgent:
                 getattr(self, "api_url", ""), getattr(self, "model_name", ""),
                 has_tools=bool(kwargs.get("tools"))))
         log_path = None
+        filtered_request = False
         max_attempts = len(_COMPLETION_RETRY_DELAYS) + 1
         for attempt in range(1, max_attempts + 1):
             check_interrupted(self)
             try:
-                return self._create_completion_once(purpose=purpose, **kwargs)
+                return _check_completion_filter(self._create_completion_once(purpose=purpose, **kwargs))
             except Exception as error:
                 self._raise_if_interrupted(error)
                 if kwargs.get("response_format") and format_rejected(error):
                     _log_warn("平台拒绝 JSON 参数，改用提示词 JSON 约束")
                     kwargs.pop("response_format")
                     try:
-                        return self._create_completion_once(purpose=purpose, **kwargs)
+                        return _check_completion_filter(self._create_completion_once(purpose=purpose, **kwargs))
                     except Exception as fallback_error:
                         self._raise_if_interrupted(fallback_error)
                         error = fallback_error
+                filtered_request = filtered_request or isinstance(error, _ContentFilteredResponse)
                 log_path = write_agent_error_log(
                     error,
                     context=self._completion_error_context(purpose, attempt),
                     completion_args=kwargs,
+                    completion_response=getattr(error, "completion_response", None),
                     log_path=log_path,
                 )
-                summary = format_agent_error_summary(error)
+                summary = ("finish_reason=content-filter" if isinstance(error, _ContentFilteredResponse)
+                           else format_agent_error_summary(error))
                 log_hint = f"；完整诊断: {log_path}" if log_path else ""
                 if attempt >= max_attempts:
                     _log_error(
                         f"{purpose} 请求失败，三次重试均未恢复: {summary}{log_hint}"
                     )
+                    if filtered_request:
+                        exhausted = ContentFilterRetryExhausted(
+                            f"{purpose} 遇到 content-filter，指数退避重试 3 次后仍未恢复；已停止本次 Agent 请求"
+                        )
+                        exhausted._agent_error_log_path = log_path
+                        raise exhausted from error
                     raise
 
                 delay = _COMPLETION_RETRY_DELAYS[attempt - 1]
@@ -482,6 +507,7 @@ class PromptAgent:
                         "max_retries": len(_COMPLETION_RETRY_DELAYS),
                         "delay_seconds": delay,
                         "error_type": type(error).__name__,
+                        "finish_reason": getattr(error, "finish_reason", None),
                         "status_code": getattr(
                             getattr(error, "response", None), "status_code", None,
                         ),
@@ -563,6 +589,7 @@ class PromptAgent:
                         _log(f"  {i}. {q}")
                     return user_tags, dimensions
             except Exception as e:
+                self._raise_if_interrupted(e)
                 if attempt == 0 and len(extra_body_list) > 1:
                     _log_warn(
                         f"查询重写失败（{format_agent_error_summary(e)}），"
@@ -583,7 +610,16 @@ class PromptAgent:
 
     def _get_available_tools(self):
         # Copy the MCP list so one node's switch cannot affect other nodes.
-        tools = list(get_tools())
+        tools = [t for t in get_tools() if t["function"]["name"] != "inspect_moss_layout"]
+        if self.mode in ("NewBie", "Anima"):
+            from prompt_agent.final_output import FINAL_OUTPUT_TOOL, FINAL_TOOL_NAME
+            tools = [t for t in tools if t["function"]["name"] != FINAL_TOOL_NAME] + [FINAL_OUTPUT_TOOL]
+        if getattr(self, "mode", None) == "MOSS":
+            from prompt_agent.layout_inspection import INSPECTION_TOOL, INSPECTION_RULES
+            tools.append(INSPECTION_TOOL)
+            tools = [{**t, "function": {**t["function"],
+                     "description": t["function"].get("description", "") + INSPECTION_RULES}}
+                     if t["function"]["name"] == "compile_moss_prompt" else t for t in tools]
         if self.web_search_enabled:
             tools.append(WEB_SEARCH_TOOL)
         return tools
@@ -591,6 +627,18 @@ class PromptAgent:
     @tool_context
     def _execute_tool(self, name, args):
         check_interrupted(self)
+        if name == "submit_final_output":
+            from threading import Lock
+            from prompt_agent.final_output import validate_final_output
+            with self.__dict__.setdefault("_formatter_output_lock", Lock()):
+                self._formatter_final_output = None
+                result = validate_final_output(self.mode, args)
+                check_interrupted(self)
+                self._formatter_final_output = result
+                return result
+        if name == "inspect_moss_layout":
+            from prompt_agent.layout_inspection import inspect_layout
+            return inspect_layout(self, args.get("draft"))
         if name in {"get_moss_image_format", "compile_moss_prompt", "convert_moss_bbox"}:
             from prompt_agent.tools import execute_moss_tool
             if name == "compile_moss_prompt":
@@ -600,6 +648,10 @@ class PromptAgent:
                 with self.__dict__.setdefault("_moss_compile_lock", Lock()):
                     self._moss_compiled_prompt = None
                     self._moss_compiled_draft = None
+                    self._moss_compiled_text_out = None
+                    explanation = args.get("text_out")
+                    if not isinstance(explanation, str) or not explanation.strip():
+                        raise ValueError("compile_moss_prompt 必须同时提供非空 text_out，按本轮要求填写中文说明与翻译")
                     layout = getattr(self, "_moss_layout", None)
                     if layout is not None:
                         from prompt_agent.moss_layout import guard_compilation
@@ -610,13 +662,19 @@ class PromptAgent:
                         if (draft["width"], draft["height"]) != self._moss_canvas:
                             raise ValueError("必须生成 Layout，并保持用户画布宽高")
                         args = {**args, "draft": draft}
+                    if self.mode == "MOSS":
+                        from prompt_agent.layout_inspection import require_inspection
+                        require_inspection(self, args.get("draft"))
                     check_interrupted(self)
-                    result = execute_moss_tool(name, args)
+                    result = execute_moss_tool(name, {"draft": args.get("draft")})
                     if layout is not None:
                         from prompt_agent.moss_layout import guard_compiled_output
                         guard_compiled_output(layout, result)
+                    if not isinstance(result, str) or not result.strip():
+                        raise ValueError("MOSS 编译结果为空或格式错误")
                     self._moss_compiled_prompt = result
                     self._moss_compiled_draft = args.get("draft")
+                    self._moss_compiled_text_out = explanation
                     return result
             return execute_moss_tool(name, args)
         if name == "web_search":
@@ -715,9 +773,16 @@ class PromptAgent:
             _log(f"  > 调用工具：{name}", _C.GREEN)
 
     def _log_tool_result(self, name, result_str, *, emit_trace=True):
+        if name == "submit_final_output":
+            result = json.loads(result_str)
+            if "error" in result:
+                _log_warn(f"最终结果校验失败: {result['error']}")
+            else:
+                _log("    最终提示词与中文说明已提交", _C.GREEN)
+            return
         if emit_trace and getattr(self, "_standalone", False):
             self._trace("tool_result", title=name, summary=f"工具已返回 · {len(result_str)} 字符")
-        if name in ("get_moss_image_format", "compile_moss_prompt", "convert_moss_bbox"):
+        if name in ("get_moss_image_format", "compile_moss_prompt", "convert_moss_bbox", "inspect_moss_layout"):
             _log(f"    MOSS 工具返回 ({len(result_str)} chars)", _C.GREEN)
             return
         if name in ("get_anima_format", "get_newbie_format", "get_moss_image_format"):
@@ -746,6 +811,8 @@ class PromptAgent:
             pass
 
     def _tool_trace_summary(self, name, args):
+        if name == "submit_final_output":
+            return "提交提示词与中文说明"
         if name in ("search_tags", "web_search"):
             return str(args.get("query", "")).strip()
         if name == "get_related_tags":
@@ -765,7 +832,10 @@ class PromptAgent:
         return ""
 
     def _tool_result_summary(self, name, result_str):
-        if name in ("get_moss_image_format", "compile_moss_prompt", "convert_moss_bbox"):
+        if name == "submit_final_output":
+            result = json.loads(result_str)
+            return result.get("error", "提示词与中文说明已提交")
+        if name in ("get_moss_image_format", "compile_moss_prompt", "convert_moss_bbox", "inspect_moss_layout"):
             return f"{len(result_str)} chars"
         if name in ("get_anima_format", "get_newbie_format", "get_moss_image_format"):
             return f"{len(result_str)} chars"
@@ -897,8 +967,13 @@ class PromptAgent:
 
     def run(self, user_text, image=None, force_full_run=False):
         check_interrupted(self)
+        self._formatter_final_output = None
         self._moss_compiled_prompt = None
         self._moss_compiled_draft = None
+        self._moss_compiled_text_out = None
+        self._moss_inspection_count = 0
+        self._moss_inspection_seen = False
+        self._moss_inspection_pending = []
         self._trace(
             "start",
             status="running",
@@ -1162,7 +1237,7 @@ class PromptAgent:
             )
 
         # 注入格式工具调用指令（根据 mode 动态选择）
-        user_content += get_format_tool_directive(self.mode)
+        user_content += self._format_tool_directive()
 
         if image is not None:
             b64 = utils.tensor_to_base64(image)
@@ -1175,6 +1250,9 @@ class PromptAgent:
             messages.append({"role": "user", "content": user_content})
 
         return messages, max_rounds, provided_norm
+
+    def _format_tool_directive(self):
+        return get_format_tool_directive(self.mode)
 
     def _build_continuation(self, baseline, edit, user_text):
         """增量修订续写：把上次(提示词→输出)作为对话上文，再给出本轮修改后的
@@ -1190,20 +1268,21 @@ class PromptAgent:
             model_name=getattr(self, "model_name", None),
             enable_web_search=self.web_search_enabled,
         )
-        # 复用上一轮已抓取、随基线保留的格式规范（不额外调 MCP），
-        # 否则续写只能模仿上一轮输出，易偏离标题/结构（如 ### 中文解释、改动说明）。
+        # 复用模型输入规范；最终提交方式由本地工具契约规定。
         spec = baseline.get("format_spec")
         if spec:
             system_content += (
-                "\n\n# 输出格式规范（内容结构参考；外层必须遵守 xml_out/text_out JSON 契约）\n\n" + spec
+                "\n\n# 提示词内容规范（最终结果通过本模式指定的工具提交）\n\n" + spec
             )
-        if self.mode != "NewBie":
+        if self.mode == "MOSS":
             fmt_hint = (
-                "必须返回 xml_out/text_out JSON；"
-                "text_out 照常写完整的中文设计说明（针对最终成品，不是改动清单）。"
+                "调用 compile_moss_prompt 同时提交 draft 和 text_out，由后端交付 xml_out/text_out JSON；"
+                "text_out 重点说明本轮修订的变动及涉及英文内容的中文翻译，编译成功后无需复述结果。"
             )
+        elif self.mode != "NewBie":
+            fmt_hint = "调用 submit_final_output 提交 xml_out 和 text_out；text_out 重点说明本轮变动及涉及英文内容的中文翻译。"
         else:
-            fmt_hint = "返回 xml_out/text_out JSON，xml_out 保存完整 `<img>` XML，text_out 保存中文翻译。"
+            fmt_hint = "调用 submit_final_output，xml_out 保存完整 `<img>` XML，text_out 重点说明本轮变动及涉及英文内容的中文翻译。"
         revise_directive = (
             "用户在上一轮提示词（见上文 user 消息）的基础上做了修改。"
             "修改后的完整提示词如下：\n"
@@ -1212,10 +1291,10 @@ class PromptAgent:
             "在上一轮输出的基础上进行**最小化修订**："
             "只改动与变化直接相关的标签，其余标签与上一轮输出逐字保持一致。"
             "新出现的维度可调用工具检索；未改动、已确定的维度禁止改动、禁止重新检索。\n\n"
-            "**输出要求（严格）**：直接输出修订后的**完整结果**，结构与标题必须与上一轮输出逐字一致。"
+            "**提交要求**：通过本模式指定的工具提交修订后的完整提示词及本轮中文说明。"
             + fmt_hint
-            + "禁止新增任何额外标题或说明段（例如「改动说明」「修改说明」），"
-            "禁止输出任何关于你做了哪些改动的解释。"
+            + "text_out 按本轮变动组织，不要求沿用上一轮的结构或标题，无需重复说明未变化的内容。"
+            "不要在消息正文复述最终结果。"
         )
         messages = [
             {"role": "system", "content": system_content},

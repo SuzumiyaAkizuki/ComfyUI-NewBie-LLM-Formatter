@@ -17,15 +17,18 @@ from prompt_agent.execution_context import AgentCancelled, check_interrupted
 from prompt_agent.moss_layout import validate_draft, layout_fingerprint
 
 
-def state_draft(state):
-    if not isinstance(state, dict) or type(state.get("version")) is not int or state["version"] != 1:
+def state_draft(state, *, allow_empty_captions=False, allow_incomplete=False):
+    version = state.get("version", 1 if allow_incomplete else None) if isinstance(state, dict) else None
+    if type(version) is not int or version != 1:
         raise ValueError("不支持的布局状态版本")
     extra = state.get("summary_extra", {})
     if not isinstance(extra, dict):
         raise ValueError("全局附加字段必须为对象")
     return validate_draft({"width": state.get("width"), "height": state.get("height"),
         "bbox_coord_space": "abs", "bbox_format": "xyxy",
-        "summary": {**extra, "caption": state.get("summary")}, "items": state.get("items")})
+        "summary": {**extra, "caption": state.get("summary", "" if allow_incomplete else None)},
+        "items": state.get("items", [] if allow_incomplete else None)},
+        allow_empty_captions=allow_empty_captions, allow_incomplete=allow_incomplete)
 
 
 class CompilationStore:
@@ -91,16 +94,10 @@ def validate_request(payload):
     state = payload.get("state")
     if not isinstance(state, dict):
         raise ValueError("缺少布局状态")
-    for axis in ("width", "height"):
-        n = state.get(axis)
-        if type(n) is not int or n <= 0 or n % 16:
-            raise ValueError("画布宽高必须为 16 的正整数倍")
     if type(state.get("strict_validation", True)) is not bool:
         raise ValueError("严格校验开关必须为布尔值")
     if payload.get("mode", "conversation") not in ("generate", "polish", "conversation"):
         raise ValueError("不支持的生成模式")
-    if payload.get("mode") == "polish":
-        state_draft(state)
     settings = payload.get("settings", {})
     if not isinstance(settings, dict) or settings.get("effort") not in ("Close", "Low", "Medium", "High"):
         raise ValueError("不支持的努力等级")
@@ -112,17 +109,17 @@ def validate_request(payload):
         raise ValueError("锁定布局必须为布尔值")
     from prompt_agent.layout_reference import reference_bytes
     reference_bytes(payload.get("reference_image"))
-    from prompt_agent.layout_conversation import canvas_input, polish_only
-    if not state.get("items") and polish_only(payload["request"], payload.get("lock_layout", False)):
+    from prompt_agent.layout_conversation import canvas_input
+    locked = payload.get("lock_layout", False) or payload.get("mode") == "polish"
+    if not state.get("items") and locked:
         raise ValueError("空画板无法仅润色，请先创建布局")
-    canvas_input(state, payload["request"], polish_only(payload["request"],
-        payload.get("lock_layout", False) or payload.get("mode") == "polish"))
+    canvas_input(state, payload["request"], locked)
     return deepcopy(payload)
 
 
 def run_layout_agent(payload, cancel, trace, owner):
     from LLM_Node import load_api_config, LLM_Prompt_Formatter
-    from prompt_agent.layout_conversation import LayoutConversationAgent, canvas_input, polish_only
+    from prompt_agent.layout_conversation import LayoutConversationAgent, canvas_input
     from prompt_agent.agent_loop import complete_moss_output
     from prompt_agent.layout_reference import reference_tensor
     image = reference_tensor(payload.get("reference_image"))
@@ -136,7 +133,8 @@ def run_layout_agent(payload, cancel, trace, owner):
     agent._cancel_event = cancel
     agent._trace_sink = trace
     agent._layout_history = deepcopy(payload.get("_history", []))
-    locked = polish_only(payload["request"], payload.get("lock_layout", False) or payload.get("mode") == "polish")
+    agent._layout_format_cache = deepcopy(payload.get("_format_cache"))
+    locked = payload.get("lock_layout", False) or payload.get("mode") == "polish"
     text, current = canvas_input(state, payload["request"], locked)
     if image is not None:
         text = text.replace("\n[CANVAS_CONVERSATION_RULES]\n",
@@ -155,9 +153,9 @@ def run_layout_agent(payload, cancel, trace, owner):
             _, explanation = agent.run(text, image=image, force_full_run=True)
         check_interrupted(agent)
         draft = validate_draft(getattr(agent, "_moss_compiled_draft", None))
-        explanation += f"\n\n画布尺寸：{draft['width']} × {draft['height']}；生成工作流请使用相同尺寸。"
         result = compilations.remember(draft, agent._moss_compiled_prompt, explanation)
-        return {"draft": draft, "output": result, "input_version": payload["input_version"]}
+        return {"draft": draft, "output": result, "input_version": payload["input_version"],
+                "_format_cache": deepcopy(agent._layout_format_cache)}
     finally:
         agent.llm.close()
 
@@ -169,6 +167,7 @@ class LayoutJobs:
         self.runner = runner
         self.jobs = OrderedDict()
         self.sessions = {}  # No disk persistence or TTL: explicit reset or process exit.
+        self.format_specs = {}
         self.lock = threading.RLock()
         self.executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="moss-layout")
 
@@ -203,6 +202,7 @@ class LayoutJobs:
                     pass
             session = self.sessions.setdefault((owner, payload["editor_id"]), [])
             payload["_history"] = deepcopy(session)
+            payload["_format_cache"] = deepcopy(self.format_specs.get((owner, payload["editor_id"])))
             job = {"job_id": str(uuid.uuid4()), "owner": owner, "editor_id": payload["editor_id"],
                 "input_version": payload["input_version"], "status": "queued", "events": [],
                 "updated": time.time(), "cancel": threading.Event(), "_session": session,
@@ -232,6 +232,7 @@ class LayoutJobs:
             with self.lock:
                 if job["cancel"].is_set():
                     raise AgentCancelled()
+                job["_format_cache"] = result.pop("_format_cache", None)
                 job["result"] = result
                 job["status"] = "succeeded"
         except AgentCancelled:
@@ -265,6 +266,8 @@ class LayoutJobs:
                     {"role": "user", "content": job["_request"]},
                     {"role": "assistant", "content": job["result"]["output"]["text_out"]},
                 ])
+                if job.get("_format_cache"):
+                    self.format_specs[(owner, job["editor_id"])] = deepcopy(job["_format_cache"])
                 job["_accepted"] = True
             return {"turns": len(job["_session"]) // 2}
 
@@ -278,6 +281,7 @@ class LayoutJobs:
             if previous is not None:
                 previous.clear()
             self.sessions[(owner, editor)] = []
+            self.format_specs.pop((owner, editor), None)
             return {"turns": 0}
 
     def history(self, owner, editor):

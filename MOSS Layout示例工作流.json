@@ -1,15 +1,15 @@
 {
   "id": "38d5ff5f-af6e-475d-a37b-b10d9fba322a",
   "revision": 2,
-  "last_node_id": 48,
-  "last_link_id": 59,
+  "last_node_id": 237,
+  "last_link_id": 617,
   "nodes": [
     {
       "id": 1,
-      "type": "MOSSImageUNETLoader",
+      "type": "UNETLoader",
       "pos": [
-        20,
-        460
+        10,
+        480
       ],
       "size": [
         470,
@@ -25,13 +25,16 @@
           "type": "MODEL",
           "slot_index": 0,
           "links": [
-            41
+            41,
+            611
           ]
         }
       ],
-      "title": "MOSS-Image INT8 ConvRot",
+      "title": "MOSS Base INT8 · 原生加载 / 完整 LoRA 映射",
       "properties": {
-        "Node name for S&R": "MOSSImageUNETLoader",
+        "cnr_id": "comfy-core",
+        "ver": "0.43.1",
+        "Node name for S&R": "UNETLoader",
         "ue_properties": {
           "widget_ue_connectable": {
             "unet_name": true,
@@ -62,7 +65,7 @@
         240
       ],
       "flags": {},
-      "order": 12,
+      "order": 13,
       "mode": 0,
       "inputs": [
         {
@@ -76,7 +79,7 @@
           "widget": {
             "name": "text"
           },
-          "link": 58
+          "link": 64
         }
       ],
       "outputs": [
@@ -85,7 +88,8 @@
           "type": "CONDITIONING",
           "slot_index": 0,
           "links": [
-            18
+            18,
+            612
           ]
         }
       ],
@@ -103,14 +107,14 @@
         }
       },
       "widgets_values": [
-        "<|style|> layered cut-paper anime illustration, faux_traditional_media, jewel-toned teal, saffron, coral and midnight blue, broad matte paper shapes, clean scissor-cut contours with slight handmade irregularities, narrow cast shadows between overlapping paper layers, shapes modeled through stacked color pieces, delicate cutout openings, rhythmic curved silhouettes, sparse embossed details, clearly separated depth layers <|/style|>\n{\"summary\":{\"meta\":[\"anime illustration\",\"full body\",\"vertical composition\"],\"canvas\":\"single\",\"caption\":\"best quality, highres, 1girl, solo, kinomoto_sakura, cardcaptor_sakura, tomoeda_elementary_school_uniform, school_uniform, white_sailor_collar, black_sweater, turtleneck, red_bow, pleated_skirt, long_sleeves, fingerless_gloves, elbow_pads, knee_pads, inline_skates, roller_skates, short_hair, brown_hair, green_eyes, ahoge, full_body, dynamic_pose, skating, spread_arms, grin, child, cherry_tree, cherry_blossoms, falling_petals, park, stone_walkway, sunlight, tree_shade, clear_sky, spring_(season), day, outdoors. A tall vertical full-body anime illustration of Kinomoto Sakura from Cardcaptor Sakura, skating toward the viewer along a sunlit stone path in a park. She wears the Tomoeda Elementary girls' uniform: a black turtleneck sweater under a white sailor collar with a red bow, and a dark pleated skirt. She is geared up for skating with red fingerless gloves, red elbow pads, chunky red-and-yellow knee pads and white-and-red inline skates. Cheerful open smile, bright green eyes, short brown hair with a little ahoge lifting in the breeze. Cherry trees in full bloom arch over the top of the frame, petals drift through the air, dappled spring sunlight falls across the path. Bright, warm, energetic CLAMP-style 90s anime cel look with clean lineart and soft pastel colors.\"},\"items\":[{\"label\":\"object\",\"caption\":\"Rows of cherry trees in full bloom arching over the top of the frame, dense pale pink blossom clusters and dark branches, warm spring sunlight filtering through the canopy, loose petals drifting in the air, patches of clear blue sky visible between the branches.\",\"bbox\":[-640,-360,0,360],\"tags\":[\"cherry_tree\",\"cherry_blossoms\",\"falling_petals\",\"clear_sky\",\"spring_(season)\",\"sunlight\",\"tree_shade\",\"outdoors\"]},{\"label\":\"object\",\"caption\":\"A pale grey stone-paved park walkway receding into the background, dappled leaf shadows and soft sunlight on the stones, a few fallen cherry petals scattered on the ground, low green hedges and grass at the left and right edges, a distant park bench and lamp post slightly out of focus.\",\"bbox\":[260,-360,640,360],\"tags\":[\"stone_walkway\",\"park\",\"day\",\"sunlight\",\"tree_shade\",\"outdoors\"]},{\"label\":\"character\",\"caption\":\"Kinomoto Sakura, a young girl in the Tomoeda Elementary school uniform: a black turtleneck sweater beneath a white sailor collar tied with a red bow, long sleeves, and a short dark pleated skirt. Short brown hair with a small ahoge, bright green eyes, an open happy grin. She wears red fingerless gloves with a yellow patch, red elbow pads on both arms, bulky red-and-yellow knee pads over her legs, and white-and-red inline skates. Full body, gliding forward toward the viewer in a dynamic skating pose, one skate pushed back and lifted, both arms spread wide for balance, skirt hem and hair fluttering, soft contact shadow under the skates.\",\"bbox\":[-440,-232,576,232],\"tags\":[\"kinomoto_sakura\",\"cardcaptor_sakura\",\"1girl\",\"solo\",\"child\",\"tomoeda_elementary_school_uniform\",\"school_uniform\",\"white_sailor_collar\",\"black_sweater\",\"turtleneck\",\"red_bow\",\"pleated_skirt\",\"long_sleeves\",\"fingerless_gloves\",\"elbow_pads\",\"knee_pads\",\"inline_skates\",\"roller_skates\",\"short_hair\",\"brown_hair\",\"green_eyes\",\"ahoge\",\"full_body\",\"dynamic_pose\",\"skating\",\"spread_arms\",\"open_hands\",\"grin\",\"standing\"]}],\"bbox_coord_space\":\"abs_centralized\",\"bbox_format\":\"yxyx\"}",
+        "ComfyUI界面",
         [
           false,
           true
         ]
       ],
       "widgets_values_named": {
-        "text": "<|style|> layered cut-paper anime illustration, faux_traditional_media, jewel-toned teal, saffron, coral and midnight blue, broad matte paper shapes, clean scissor-cut contours with slight handmade irregularities, narrow cast shadows between overlapping paper layers, shapes modeled through stacked color pieces, delicate cutout openings, rhythmic curved silhouettes, sparse embossed details, clearly separated depth layers <|/style|>\n{\"summary\":{\"meta\":[\"anime illustration\",\"full body\",\"vertical composition\"],\"canvas\":\"single\",\"caption\":\"best quality, highres, 1girl, solo, kinomoto_sakura, cardcaptor_sakura, tomoeda_elementary_school_uniform, school_uniform, white_sailor_collar, black_sweater, turtleneck, red_bow, pleated_skirt, long_sleeves, fingerless_gloves, elbow_pads, knee_pads, inline_skates, roller_skates, short_hair, brown_hair, green_eyes, ahoge, full_body, dynamic_pose, skating, spread_arms, grin, child, cherry_tree, cherry_blossoms, falling_petals, park, stone_walkway, sunlight, tree_shade, clear_sky, spring_(season), day, outdoors. A tall vertical full-body anime illustration of Kinomoto Sakura from Cardcaptor Sakura, skating toward the viewer along a sunlit stone path in a park. She wears the Tomoeda Elementary girls' uniform: a black turtleneck sweater under a white sailor collar with a red bow, and a dark pleated skirt. She is geared up for skating with red fingerless gloves, red elbow pads, chunky red-and-yellow knee pads and white-and-red inline skates. Cheerful open smile, bright green eyes, short brown hair with a little ahoge lifting in the breeze. Cherry trees in full bloom arch over the top of the frame, petals drift through the air, dappled spring sunlight falls across the path. Bright, warm, energetic CLAMP-style 90s anime cel look with clean lineart and soft pastel colors.\"},\"items\":[{\"label\":\"object\",\"caption\":\"Rows of cherry trees in full bloom arching over the top of the frame, dense pale pink blossom clusters and dark branches, warm spring sunlight filtering through the canopy, loose petals drifting in the air, patches of clear blue sky visible between the branches.\",\"bbox\":[-640,-360,0,360],\"tags\":[\"cherry_tree\",\"cherry_blossoms\",\"falling_petals\",\"clear_sky\",\"spring_(season)\",\"sunlight\",\"tree_shade\",\"outdoors\"]},{\"label\":\"object\",\"caption\":\"A pale grey stone-paved park walkway receding into the background, dappled leaf shadows and soft sunlight on the stones, a few fallen cherry petals scattered on the ground, low green hedges and grass at the left and right edges, a distant park bench and lamp post slightly out of focus.\",\"bbox\":[260,-360,640,360],\"tags\":[\"stone_walkway\",\"park\",\"day\",\"sunlight\",\"tree_shade\",\"outdoors\"]},{\"label\":\"character\",\"caption\":\"Kinomoto Sakura, a young girl in the Tomoeda Elementary school uniform: a black turtleneck sweater beneath a white sailor collar tied with a red bow, long sleeves, and a short dark pleated skirt. Short brown hair with a small ahoge, bright green eyes, an open happy grin. She wears red fingerless gloves with a yellow patch, red elbow pads on both arms, bulky red-and-yellow knee pads over her legs, and white-and-red inline skates. Full body, gliding forward toward the viewer in a dynamic skating pose, one skate pushed back and lifted, both arms spread wide for balance, skirt hem and hair fluttering, soft contact shadow under the skates.\",\"bbox\":[-440,-232,576,232],\"tags\":[\"kinomoto_sakura\",\"cardcaptor_sakura\",\"1girl\",\"solo\",\"child\",\"tomoeda_elementary_school_uniform\",\"school_uniform\",\"white_sailor_collar\",\"black_sweater\",\"turtleneck\",\"red_bow\",\"pleated_skirt\",\"long_sleeves\",\"fingerless_gloves\",\"elbow_pads\",\"knee_pads\",\"inline_skates\",\"roller_skates\",\"short_hair\",\"brown_hair\",\"green_eyes\",\"ahoge\",\"full_body\",\"dynamic_pose\",\"skating\",\"spread_arms\",\"open_hands\",\"grin\",\"standing\"]}],\"bbox_coord_space\":\"abs_centralized\",\"bbox_format\":\"yxyx\"}",
+        "text": "ComfyUI界面",
         "speak_and_recognation": [
           false,
           true
@@ -144,7 +148,8 @@
           "type": "CONDITIONING",
           "slot_index": 0,
           "links": [
-            19
+            19,
+            613
           ]
         }
       ],
@@ -197,7 +202,7 @@
           "widget": {
             "name": "width"
           },
-          "link": 56
+          "link": 74
         },
         {
           "name": "height",
@@ -205,7 +210,7 @@
           "widget": {
             "name": "height"
           },
-          "link": 57
+          "link": 75
         }
       ],
       "outputs": [
@@ -247,15 +252,15 @@
       "id": 13,
       "type": "SkipLayerGuidanceDiTSimple",
       "pos": [
-        1070,
-        760
+        1080,
+        800
       ],
       "size": [
         220,
         130
       ],
       "flags": {},
-      "order": 14,
+      "order": 15,
       "mode": 0,
       "inputs": [
         {
@@ -311,12 +316,12 @@
         830
       ],
       "size": [
-        310,
+        410,
         90
       ],
       "flags": {},
       "order": 11,
-      "mode": 0,
+      "mode": 4,
       "inputs": [
         {
           "name": "model",
@@ -334,7 +339,7 @@
           ]
         }
       ],
-      "title": "Official Flow sigma shift",
+      "title": "已旁路：原生 MOSS 自带 shift 5，请勿启用 SD3 采样补丁",
       "properties": {
         "cnr_id": "comfy-core",
         "ver": "0.39.2",
@@ -366,7 +371,7 @@
         480
       ],
       "flags": {},
-      "order": 15,
+      "order": 16,
       "mode": 0,
       "inputs": [
         {
@@ -417,7 +422,7 @@
         }
       },
       "widgets_values": [
-        187076400728232,
+        421253104847942,
         "randomize",
         30,
         3,
@@ -426,7 +431,7 @@
         1
       ],
       "widgets_values_named": {
-        "seed": 187076400728232,
+        "seed": 421253104847942,
         "control_after_generate": "randomize",
         "steps": 30,
         "cfg": 3,
@@ -439,15 +444,15 @@
       "id": 17,
       "type": "VAEDecode",
       "pos": [
-        1870,
-        590
+        1760,
+        570
       ],
       "size": [
         140,
         50
       ],
       "flags": {},
-      "order": 16,
+      "order": 17,
       "mode": 0,
       "inputs": [
         {
@@ -467,7 +472,8 @@
           "type": "IMAGE",
           "slot_index": 0,
           "links": [
-            21
+            21,
+            609
           ]
         }
       ],
@@ -486,15 +492,15 @@
       "id": 18,
       "type": "SaveImage",
       "pos": [
-        2060,
-        610
+        1960,
+        570
       ],
       "size": [
         440,
         590
       ],
       "flags": {},
-      "order": 17,
+      "order": 18,
       "mode": 0,
       "inputs": [
         {
@@ -523,15 +529,15 @@
         }
       },
       "widgets_values": [
-        "%date:yyyyMMdd%/二采/MOSS-%date:yyyyMMdd%-%LLM_Xml_Style_Injector.preset%"
+        "%date:yyyyMMdd%/一采/MOSS-%date:yyyyMMdd%-%LLM_Xml_Style_Injector.preset%"
       ],
       "widgets_values_named": {
-        "filename_prefix": "%date:yyyyMMdd%/二采/MOSS-%date:yyyyMMdd%-%LLM_Xml_Style_Injector.preset%"
+        "filename_prefix": "%date:yyyyMMdd%/一采/MOSS-%date:yyyyMMdd%-%LLM_Xml_Style_Injector.preset%"
       }
     },
     {
       "id": 20,
-      "type": "MOSSImageCLIPLoader",
+      "type": "CLIPLoader",
       "pos": [
         10,
         660
@@ -555,12 +561,15 @@
           ]
         }
       ],
-      "title": "MOSS-Image W4A8 GPTQ Text Encoder",
+      "title": "MOSS W4A8 文本编码器 · 原生加载",
       "properties": {
-        "Node name for S&R": "MOSSImageCLIPLoader",
+        "cnr_id": "comfy-core",
+        "ver": "0.43.1",
+        "Node name for S&R": "CLIPLoader",
         "ue_properties": {
           "widget_ue_connectable": {
             "clip_name": true,
+            "type": true,
             "device": true
           },
           "version": "7.5.2",
@@ -569,16 +578,18 @@
       },
       "widgets_values": [
         "qwen3.5_9b_moss_image_sft_w4a8_gptq.safetensors",
+        "moss_image",
         "default"
       ],
       "widgets_values_named": {
         "clip_name": "qwen3.5_9b_moss_image_sft_w4a8_gptq.safetensors",
+        "type": "moss_image",
         "device": "default"
       }
     },
     {
       "id": 21,
-      "type": "MOSSImageHFVAELoader",
+      "type": "VAELoader",
       "pos": [
         10,
         840
@@ -597,26 +608,29 @@
           "type": "VAE",
           "slot_index": 0,
           "links": [
-            23
+            23,
+            610
           ]
         }
       ],
-      "title": "Original FP32 VAE",
+      "title": "MOSS FLUX2 VAE · 原生加载",
       "properties": {
-        "Node name for S&R": "MOSSImageHFVAELoader",
+        "cnr_id": "comfy-core",
+        "ver": "0.43.1",
+        "Node name for S&R": "VAELoader",
         "ue_properties": {
           "widget_ue_connectable": {
-            "model_path": true
+            "vae_name": true
           },
           "version": "7.5.2",
           "input_ue_unconnectable": {}
         }
       },
       "widgets_values": [
-        "D:\\Produce\\StableDiffusion\\ComfyUI-aki-v2\\ComfyUI\\models\\MOSS-Image-SFT"
+        "moss_image_flux2_vae_fp32.safetensors"
       ],
       "widgets_values_named": {
-        "model_path": "D:\\Produce\\StableDiffusion\\ComfyUI-aki-v2\\ComfyUI\\models\\MOSS-Image-SFT"
+        "vae_name": "moss_image_flux2_vae_fp32.safetensors"
       }
     },
     {
@@ -882,12 +896,12 @@
       "id": 46,
       "type": "MOSS_Layout_Editor",
       "pos": [
-        600,
-        -730
+        360,
+        -710
       ],
       "size": [
-        1150,
-        830
+        1460,
+        850
       ],
       "flags": {},
       "order": 6,
@@ -898,21 +912,21 @@
           "name": "layout_prompr",
           "type": "STRING",
           "links": [
-            55
+            73
           ]
         },
         {
           "name": "width",
           "type": "INT",
           "links": [
-            56
+            74
           ]
         },
         {
           "name": "height",
           "type": "INT",
           "links": [
-            57
+            75
           ]
         }
       ],
@@ -927,11 +941,11 @@
         }
       },
       "widgets_values": [
-        "{\"version\":1,\"width\":912,\"height\":1216,\"summary\":\"1girl, petite, solo, beret, ankle boots, belt boots, boots, low twintails, short twintails, blonde hair, red bow, emblem, blue eyes, brown capelet, gold buttons, white shirt, checkered bowtie, pleated skirt, white pantyhose, light smile, night, urban, on_rooftop, city_lights, skyline, skyscraper, lights, sitting, hanging_legs, dangling, playing_with_own_hair, looking_at_viewer, wind, stray_hair, magazine_cover, poster_(medium), cover, title, english_text. A modern artistic Xiaohongshu vertical cover design featuring a brightly lit anime illustration of a petite blonde girl sitting on a rooftop ledge at night with glowing city lights and skyscrapers in the background. Bold, dynamic editorial typography and sleek glassmorphism graphic badges frame the composition with high contrast for instant thumbnail readability.\",\"items\":[{\"label\":\"character\",\"tags\":[\"1girl\",\"petite\",\"solo\",\"blonde_hair\",\"low_twintails\",\"short_twintails\",\"beret\",\"brown_capelet\",\"pleated_skirt\",\"white_pantyhose\",\"ankle_boots\",\"sitting\",\"hanging_legs\",\"playing_with_own_hair\",\"looking_at_viewer\",\"light_smile\",\"wind\"],\"bbox\":[120,260,880,1180],\"caption\":\"1girl, petite, solo, blonde hair, low twintails, short twintails, red bow, beret, emblem, blue eyes, light smile, looking_at_viewer, playing_with_own_hair, tucking_hair, brown capelet, gold buttons, white shirt, checkered bowtie, pleated skirt, white pantyhose, ankle boots, belt boots, boots, sitting, hanging_legs, dangling, wind, stray_hair, on_rooftop. A petite girl with short low blonde twintails and blue eyes sitting on the edge of a brightly lit urban rooftop at night, her legs dangling freely over the ledge. She gently touches and twirls her windblown hair with one hand while looking at the viewer with a warm light smile as the night breeze lifts her capelet and pleated skirt.\",\"id\":\"d1c9de51-3c9d-4ad2-bf5f-9ddee126817c\"},{\"bbox\":[0,740,912,1216],\"label\":\"object\",\"caption\":\"on_rooftop, guard_rail, urban, night, city_lights, lights. Concrete rooftop ledge and metallic safety railing illuminated by bright ambient rooftop lighting and colorful bokeh city lights from the bustling metropolis below.\",\"id\":\"f029f4e2-1162-459d-ae5b-cc1472c30592\"},{\"caption\":\"Sleek modern editorial pill badge at the top left, rendered in crisp white and glowing cyan artistic sans-serif lettering with a semi-transparent frosted glass backing and a subtle gold star accent.\",\"text\":\"WenQiuYue · 在线提示词生成Agent\",\"label\":\"text\",\"bbox\":[48,48,660,128],\"id\":\"099157ad-355b-4f93-915e-3c8a1afb0006\"},{\"caption\":\"Extra-large, high-impact artistic display typography combining expressive brush tension with sleek modern geometric strokes. Crisp white fill with a warm golden-amber glow and clean dark outline against the night sky for instant thumbnail readability.\",\"bbox\":[48,144,864,360],\"text\":\"MOSS 交互式画板\\\\n现已正式支持！\",\"label\":\"text\",\"id\":\"dd9ca46a-9ae4-431e-b21e-9bda3d6cf220\"},{\"text\":\"Newbie LLM Formatter\\\\nComfyUI 插件重磅更新\",\"bbox\":[48,860,780,1020],\"caption\":\"Modern asymmetric editorial graphic card on the lower left with a translucent dark frosted glass backdrop and a diagonal gold accent bar. 'Newbie LLM Formatter' is rendered in bold futuristic display lettering in warm gold, paired with lively contemporary Chinese typography in crisp white below.\",\"label\":\"text\",\"id\":\"773efc91-8b48-45d9-8717-49713a4137de\"},{\"text\":\"可视化分区控图 · 提示词智能编译\",\"caption\":\"Stylish editorial sub-label in dynamic slanted modern lettering, rendered in bright cyan and white with minimalist vector bracket accents.\",\"bbox\":[48,1044,680,1140],\"label\":\"text\",\"id\":\"ccb9fc62-1012-4de4-a683-5bd23a647306\"}],\"strict_validation\":true,\"canvas_size\":[912,1216],\"editor_id\":\"168fbddf-a4de-4f01-b47b-f85645321124\",\"client_id\":\"e6345ea4-9f87-4904-b555-34cbd971973f\",\"agent\":{\"request\":\"你：1girl,petite,solo,beret, ankle boots, belt boots, boots, (low twintails:1.5), (short twintails:1.5), blonde hair, red bow, emblem, blue eyes, petite, brown capelet, gold buttons, white shirt, checkered bowtie, pleated skirt, white pantyhose\\n\\n在夜晚的都市天台，环境明亮，上述人物坐在天台的边缘，双腿悬空，一只手拨弄自己的头发，微笑（light smile）着看向镜头。微风吹动她的头发和衣服。\\n\",\"lock_layout\":false,\"model\":\"google/gemini-4-argon\",\"effort\":\"High\",\"thinking\":true,\"web_search\":true},\"ui\":{\"inspector_ratio\":0.7058138984053537},\"task\":null,\"summary_extra\":{\"palette\":[\"midnight blue\",\"warm gold\",\"crisp white\",\"neon cyan\",\"chestnut brown\"],\"canvas\":\"single\",\"meta\":[\"poster_(medium)\",\"magazine_cover\",\"cover\",\"contemporary\"]},\"output\":{\"fingerprint\":\"32be372570d3422bd7235934acf03f7d35b7bad418861a9d7fb3f666ab91e865\",\"prompt\":\"{\\\"summary\\\":{\\\"palette\\\":[\\\"midnight blue\\\",\\\"warm gold\\\",\\\"crisp white\\\",\\\"neon cyan\\\",\\\"chestnut brown\\\"],\\\"caption\\\":\\\"1girl, petite, solo, beret, ankle boots, belt boots, boots, low twintails, short twintails, blonde hair, red bow, emblem, blue eyes, brown capelet, gold buttons, white shirt, checkered bowtie, pleated skirt, white pantyhose, light smile, night, urban, on_rooftop, city_lights, skyline, skyscraper, lights, sitting, hanging_legs, dangling, playing_with_own_hair, looking_at_viewer, wind, stray_hair, magazine_cover, poster_(medium), cover, title, english_text. A modern artistic Xiaohongshu vertical cover design featuring a brightly lit anime illustration of a petite blonde girl sitting on a rooftop ledge at night with glowing city lights and skyscrapers in the background. Bold, dynamic editorial typography and sleek glassmorphism graphic badges frame the composition with high contrast for instant thumbnail readability.\\\",\\\"canvas\\\":\\\"single\\\",\\\"meta\\\":[\\\"poster_(medium)\\\",\\\"magazine_cover\\\",\\\"cover\\\",\\\"contemporary\\\"]},\\\"items\\\":[{\\\"label\\\":\\\"character\\\",\\\"tags\\\":[\\\"1girl\\\",\\\"petite\\\",\\\"solo\\\",\\\"blonde_hair\\\",\\\"low_twintails\\\",\\\"short_twintails\\\",\\\"beret\\\",\\\"brown_capelet\\\",\\\"pleated_skirt\\\",\\\"white_pantyhose\\\",\\\"ankle_boots\\\",\\\"sitting\\\",\\\"hanging_legs\\\",\\\"playing_with_own_hair\\\",\\\"looking_at_viewer\\\",\\\"light_smile\\\",\\\"wind\\\"],\\\"bbox\\\":[-348,-336,572,424],\\\"caption\\\":\\\"1girl, petite, solo, blonde hair, low twintails, short twintails, red bow, beret, emblem, blue eyes, light smile, looking_at_viewer, playing_with_own_hair, tucking_hair, brown capelet, gold buttons, white shirt, checkered bowtie, pleated skirt, white pantyhose, ankle boots, belt boots, boots, sitting, hanging_legs, dangling, wind, stray_hair, on_rooftop. A petite girl with short low blonde twintails and blue eyes sitting on the edge of a brightly lit urban rooftop at night, her legs dangling freely over the ledge. She gently touches and twirls her windblown hair with one hand while looking at the viewer with a warm light smile as the night breeze lifts her capelet and pleated skirt.\\\"},{\\\"bbox\\\":[132,-456,608,456],\\\"label\\\":\\\"object\\\",\\\"caption\\\":\\\"on_rooftop, guard_rail, urban, night, city_lights, lights. Concrete rooftop ledge and metallic safety railing illuminated by bright ambient rooftop lighting and colorful bokeh city lights from the bustling metropolis below.\\\"},{\\\"caption\\\":\\\"Sleek modern editorial pill badge at the top left, rendered in crisp white and glowing cyan artistic sans-serif lettering with a semi-transparent frosted glass backing and a subtle gold star accent.\\\",\\\"text\\\":\\\"WenQiuYue · 在线提示词生成Agent\\\",\\\"label\\\":\\\"text\\\",\\\"bbox\\\":[-560,-408,-480,204]},{\\\"caption\\\":\\\"Extra-large, high-impact artistic display typography combining expressive brush tension with sleek modern geometric strokes. Crisp white fill with a warm golden-amber glow and clean dark outline against the night sky for instant thumbnail readability.\\\",\\\"bbox\\\":[-464,-408,-248,408],\\\"text\\\":\\\"MOSS 交互式画板\\\\\\\\n现已正式支持！\\\",\\\"label\\\":\\\"text\\\"},{\\\"text\\\":\\\"Newbie LLM Formatter\\\\\\\\nComfyUI 插件重磅更新\\\",\\\"bbox\\\":[252,-408,412,324],\\\"caption\\\":\\\"Modern asymmetric editorial graphic card on the lower left with a translucent dark frosted glass backdrop and a diagonal gold accent bar. 'Newbie LLM Formatter' is rendered in bold futuristic display lettering in warm gold, paired with lively contemporary Chinese typography in crisp white below.\\\",\\\"label\\\":\\\"text\\\"},{\\\"text\\\":\\\"可视化分区控图 · 提示词智能编译\\\",\\\"caption\\\":\\\"Stylish editorial sub-label in dynamic slanted modern lettering, rendered in bright cyan and white with minimalist vector bracket accents.\\\",\\\"bbox\\\":[436,-408,532,224],\\\"label\\\":\\\"text\\\"}],\\\"bbox_coord_space\\\":\\\"abs_centralized\\\",\\\"bbox_format\\\":\\\"yxyx\\\"}\",\"text_out\":\"1. 画布尺寸说明：本次 Layout 草稿画布尺寸为宽度 912 px、高度 1216 px（竖版 3:4 比例），请在生图工作流中使用相同的宽高参数（912×1216）。2. 标签采用说明：完全保留了用户提供的角色与服饰标签（1girl, petite, solo, beret, ankle boots, belt boots, boots, low twintails, short twintails, blonde hair, red bow, emblem, blue eyes, brown capelet, gold buttons, white shirt, checkered bowtie, pleated skirt, white pantyhose, light smile），并结合检索补充了夜景天台与动态标签（night, urban, on_rooftop, city_lights, skyline, skyscraper, lights, sitting, hanging_legs, dangling, playing_with_own_hair, tucking_hair, looking_at_viewer, wind, stray_hair）以及封面海报媒介标签（magazine_cover, poster_(medium), cover, title, english_text, contemporary）。3. 构图与空间关系：采用现代潮流杂志/小红书爆款封面的上下分层与左对齐视觉动线。主视觉人物置于中景偏右（原始坐标 [120, 260, 880, 1180]），坐在底部天台边缘（原始坐标 [0, 740, 912, 1216]）双腿悬空；顶部预留夜空区域放置「WenQiuYue · 在线提示词生成Agent」胶囊徽章（[48, 48, 660, 128]）与超大主标题「MOSS 交互式画板 现已正式支持！」（[48, 144, 864, 360]）；左下角腿部旁侧空间布置磨砂玻璃质感的副标题卡片「Newbie LLM Formatter ComfyUI 插件重磅更新」（[48, 860, 780, 1020]）及底部卖点角标「可视化分区控图 · 提示词智能编译」（[48, 1044, 680, 1140]），既保证缩略图一眼可读，又不遮挡人物面部与核心姿态。4. 光照与色彩设计：以午夜蓝（midnight blue）与璀璨城市霓虹散景为底，环境光充足明亮，暖金色（warm gold）与霓虹青（neon cyan）作为文字发光与几何装饰点缀，与人物的金发、棕色披肩及白色丝袜形成高对比度现代艺术美感。5. 英文自然语言完整翻译：- 全局描述（summary.caption）：极具现代艺术感的小红书竖版封面设计，主图为明亮的夜景动漫插画：一位娇小的金发少女夜晚坐在天台边缘，背景是璀璨的城市灯光与摩天大楼。醒目灵动的现代杂志风艺术字体与精致的毛玻璃图形徽章环绕构图，通过高对比度确保缩略图下的瞬间可读性。- 角色描述（character）：一位梳着低短双马尾、蓝色眼眸的娇小金发少女夜晚坐在明亮的都市天台边缘，双腿在边缘自由悬空晃荡。她一只手轻轻拨弄被风吹起的发丝，带着浅浅的微笑看向镜头，夜风拂动她的棕色小披肩与百褶裙。- 场景物体描述（object）：混凝土天台边缘与金属安全护栏，被明亮的天台环境光以及下方繁华都市的绚丽散景灯光照亮。- 顶部徽章文字（text 1）：左上角流畅现代的杂志风胶囊徽章，采用清爽的白色与发光青色艺术无衬线字体，搭配半透明磨砂玻璃底板与精致的金色星形点缀。- 主标题文字（text 2）：超大号高冲击力艺术展示字体，将富有表现力的笔触张力与现代几何线条相结合；清爽的白色填充搭配温暖的金珀色外发光与干净的深色描边，衬托在夜空背景上，确保缩略图也能瞬间看清。- 左下副标题卡片（text 3）：左下角现代非对称杂志风图形卡片，带有半透明深色磨砂玻璃背景与斜向金色装饰条；'Newbie LLM Formatter' 采用温暖金色的粗体未来感展示字体，下方搭配活泼现代的纯白中文字体。- 底部角标文字（text 4）：采用动感倾斜现代字体的时尚杂志风底部副标签，以明亮的青色与白色呈现，并配有极简矢量括号装饰。\\n\\n画布尺寸：912 × 1216；生成工作流请使用相同尺寸。\",\"signature\":\"cace63487d59ae68da6710573d1ca9f40dc7ba8ddcc77f727576eda334cd0379\",\"source_key\":\"{\\\"bbox_coord_space\\\":\\\"abs\\\",\\\"bbox_format\\\":\\\"xyxy\\\",\\\"height\\\":1216,\\\"items\\\":[{\\\"bbox\\\":[120,260,880,1180],\\\"caption\\\":\\\"1girl, petite, solo, blonde hair, low twintails, short twintails, red bow, beret, emblem, blue eyes, light smile, looking_at_viewer, playing_with_own_hair, tucking_hair, brown capelet, gold buttons, white shirt, checkered bowtie, pleated skirt, white pantyhose, ankle boots, belt boots, boots, sitting, hanging_legs, dangling, wind, stray_hair, on_rooftop. A petite girl with short low blonde twintails and blue eyes sitting on the edge of a brightly lit urban rooftop at night, her legs dangling freely over the ledge. She gently touches and twirls her windblown hair with one hand while looking at the viewer with a warm light smile as the night breeze lifts her capelet and pleated skirt.\\\",\\\"label\\\":\\\"character\\\",\\\"tags\\\":[\\\"1girl\\\",\\\"petite\\\",\\\"solo\\\",\\\"blonde_hair\\\",\\\"low_twintails\\\",\\\"short_twintails\\\",\\\"beret\\\",\\\"brown_capelet\\\",\\\"pleated_skirt\\\",\\\"white_pantyhose\\\",\\\"ankle_boots\\\",\\\"sitting\\\",\\\"hanging_legs\\\",\\\"playing_with_own_hair\\\",\\\"looking_at_viewer\\\",\\\"light_smile\\\",\\\"wind\\\"]},{\\\"bbox\\\":[0,740,912,1216],\\\"caption\\\":\\\"on_rooftop, guard_rail, urban, night, city_lights, lights. Concrete rooftop ledge and metallic safety railing illuminated by bright ambient rooftop lighting and colorful bokeh city lights from the bustling metropolis below.\\\",\\\"label\\\":\\\"object\\\"},{\\\"bbox\\\":[48,48,660,128],\\\"caption\\\":\\\"Sleek modern editorial pill badge at the top left, rendered in crisp white and glowing cyan artistic sans-serif lettering with a semi-transparent frosted glass backing and a subtle gold star accent.\\\",\\\"label\\\":\\\"text\\\",\\\"text\\\":\\\"WenQiuYue · 在线提示词生成Agent\\\"},{\\\"bbox\\\":[48,144,864,360],\\\"caption\\\":\\\"Extra-large, high-impact artistic display typography combining expressive brush tension with sleek modern geometric strokes. Crisp white fill with a warm golden-amber glow and clean dark outline against the night sky for instant thumbnail readability.\\\",\\\"label\\\":\\\"text\\\",\\\"text\\\":\\\"MOSS 交互式画板\\\\\\\\n现已正式支持！\\\"},{\\\"bbox\\\":[48,860,780,1020],\\\"caption\\\":\\\"Modern asymmetric editorial graphic card on the lower left with a translucent dark frosted glass backdrop and a diagonal gold accent bar. 'Newbie LLM Formatter' is rendered in bold futuristic display lettering in warm gold, paired with lively contemporary Chinese typography in crisp white below.\\\",\\\"label\\\":\\\"text\\\",\\\"text\\\":\\\"Newbie LLM Formatter\\\\\\\\nComfyUI 插件重磅更新\\\"},{\\\"bbox\\\":[48,1044,680,1140],\\\"caption\\\":\\\"Stylish editorial sub-label in dynamic slanted modern lettering, rendered in bright cyan and white with minimalist vector bracket accents.\\\",\\\"label\\\":\\\"text\\\",\\\"text\\\":\\\"可视化分区控图 · 提示词智能编译\\\"}],\\\"summary\\\":{\\\"canvas\\\":\\\"single\\\",\\\"caption\\\":\\\"1girl, petite, solo, beret, ankle boots, belt boots, boots, low twintails, short twintails, blonde hair, red bow, emblem, blue eyes, brown capelet, gold buttons, white shirt, checkered bowtie, pleated skirt, white pantyhose, light smile, night, urban, on_rooftop, city_lights, skyline, skyscraper, lights, sitting, hanging_legs, dangling, playing_with_own_hair, looking_at_viewer, wind, stray_hair, magazine_cover, poster_(medium), cover, title, english_text. A modern artistic Xiaohongshu vertical cover design featuring a brightly lit anime illustration of a petite blonde girl sitting on a rooftop ledge at night with glowing city lights and skyscrapers in the background. Bold, dynamic editorial typography and sleek glassmorphism graphic badges frame the composition with high contrast for instant thumbnail readability.\\\",\\\"meta\\\":[\\\"poster_(medium)\\\",\\\"magazine_cover\\\",\\\"cover\\\",\\\"contemporary\\\"],\\\"palette\\\":[\\\"midnight blue\\\",\\\"warm gold\\\",\\\"crisp white\\\",\\\"neon cyan\\\",\\\"chestnut brown\\\"]},\\\"width\\\":912}\"},\"last_applied_job\":\"d47f5330-66ff-48ea-b054-8ba4fe4b7587\"}",
+        "{\"version\":1,\"width\":720,\"height\":1280,\"summary\":\"1girl, solo, white hair, high ponytail, sidelocks, expressionless, staring, white serafuku, short sleeves, shirt tucked in, short skirt, shorts under skirt, wet clothes, elbow pads, fingerless gloves, knee pads, white legwear, kneehighs, high-top hiking sneakers, squatting, holding umbrella, transparent umbrella, under umbrella, petting, stroking, touching, orange cat, on ground, rain, cyberpunk, science fiction, cityscape, street, neon lights, neon sign, wet ground, wet floor. A vertical cyberpunk science fiction cityscape street scene in the rain. On the wet ground and wet floor reflecting glowing neon lights and neon sign boards from towering futuristic buildings, a girl with white hair in a high ponytail and sidelocks is squatting under a transparent umbrella. Her white serafuku with short sleeves, shirt tucked in, short skirt, and shorts under skirt has slightly wet clothes from the rain, paired with elbow pads, fingerless gloves, knee pads, white legwear kneehighs, and high-top hiking sneakers. With an expressionless face, she is staring at an orange cat lying on ground before her, holding umbrella with one hand while reaching out with the other hand, petting and stroking the orange cat.\",\"items\":[{\"label\":\"object\",\"caption\":\"A clear vinyl transparent umbrella held overhead in the falling rain, with raindrops beading and trickling across its translucent dome canopy while reflecting cyan and magenta glints from the surrounding neon lights and neon sign.\",\"tags\":[\"transparent umbrella\",\"rain\"],\"bbox\":[64,160,624,620],\"id\":\"1d48e76a-9a32-4cf1-94ea-c9a65446e107\"},{\"label\":\"character\",\"bbox\":[96,360,560,1140],\"tags\":[\"1girl\",\"solo\",\"white hair\",\"high ponytail\",\"sidelocks\",\"expressionless\",\"staring\",\"white serafuku\",\"short sleeves\",\"shirt tucked in\",\"short skirt\",\"shorts under skirt\",\"wet clothes\",\"elbow pads\",\"fingerless gloves\",\"knee pads\",\"white legwear\",\"kneehighs\",\"high-top hiking sneakers\",\"squatting\",\"holding umbrella\",\"under umbrella\",\"petting\",\"stroking\",\"touching\"],\"caption\":\"1girl, solo, an original girl with white hair tied in a high ponytail and sidelocks framing her face, squatting on the wet ground under umbrella. She wears a white serafuku with short sleeves, shirt tucked in, and a short skirt with shorts under skirt, her wet clothes slightly dampened by the rain. She is equipped with elbow pads, fingerless gloves, knee pads, white legwear kneehighs, and high-top hiking sneakers. With an expressionless face, she is staring quietly at the orange cat on the ground, holding umbrella in one hand and extending her other hand forward, gently petting and stroking the cat.\",\"id\":\"46eed83d-49b6-4d97-bff9-f8dace60a490\"},{\"bbox\":[380,920,664,1160],\"caption\":\"An orange cat lying on ground on the wet floor of the cyberpunk street, resting near the squatting girl's feet as her outstretched hand is touching, petting, and stroking its head.\",\"tags\":[\"orange cat\",\"on ground\"],\"label\":\"object\",\"id\":\"5107f323-bf3d-4ff8-9782-0191b76aee72\"}],\"strict_validation\":true,\"canvas_size\":[720,1280],\"editor_id\":\"168fbddf-a4de-4f01-b47b-f85645321124\",\"client_id\":\"689b07cc-810c-458f-bb28-3baeede802bb\",\"agent\":{\"request\":\"\",\"model\":\"google/gemini-4-argon\",\"effort\":\"High\",\"thinking\":true,\"web_search\":true,\"lock_layout\":false},\"ui\":{\"inspector_ratio\":0.5972629517115432},\"task\":null,\"summary_extra\":{\"canvas\":\"single\"},\"output\":{\"fingerprint\":\"b185e5ad599e941c5ca5d390a1beed83405b88f714c46a3865134c70ca6d17e4\",\"prompt\":\"{\\\"summary\\\":{\\\"canvas\\\":\\\"single\\\",\\\"caption\\\":\\\"1girl, solo, white hair, high ponytail, sidelocks, expressionless, staring, white serafuku, short sleeves, shirt tucked in, short skirt, shorts under skirt, wet clothes, elbow pads, fingerless gloves, knee pads, white legwear, kneehighs, high-top hiking sneakers, squatting, holding umbrella, transparent umbrella, under umbrella, petting, stroking, touching, orange cat, on ground, rain, cyberpunk, science fiction, cityscape, street, neon lights, neon sign, wet ground, wet floor. A vertical cyberpunk science fiction cityscape street scene in the rain. On the wet ground and wet floor reflecting glowing neon lights and neon sign boards from towering futuristic buildings, a girl with white hair in a high ponytail and sidelocks is squatting under a transparent umbrella. Her white serafuku with short sleeves, shirt tucked in, short skirt, and shorts under skirt has slightly wet clothes from the rain, paired with elbow pads, fingerless gloves, knee pads, white legwear kneehighs, and high-top hiking sneakers. With an expressionless face, she is staring at an orange cat lying on ground before her, holding umbrella with one hand while reaching out with the other hand, petting and stroking the orange cat.\\\"},\\\"items\\\":[{\\\"label\\\":\\\"object\\\",\\\"caption\\\":\\\"A clear vinyl transparent umbrella held overhead in the falling rain, with raindrops beading and trickling across its translucent dome canopy while reflecting cyan and magenta glints from the surrounding neon lights and neon sign.\\\",\\\"tags\\\":[\\\"transparent umbrella\\\",\\\"rain\\\"],\\\"bbox\\\":[-480,-296,-20,264]},{\\\"label\\\":\\\"character\\\",\\\"bbox\\\":[-280,-264,500,200],\\\"tags\\\":[\\\"1girl\\\",\\\"solo\\\",\\\"white hair\\\",\\\"high ponytail\\\",\\\"sidelocks\\\",\\\"expressionless\\\",\\\"staring\\\",\\\"white serafuku\\\",\\\"short sleeves\\\",\\\"shirt tucked in\\\",\\\"short skirt\\\",\\\"shorts under skirt\\\",\\\"wet clothes\\\",\\\"elbow pads\\\",\\\"fingerless gloves\\\",\\\"knee pads\\\",\\\"white legwear\\\",\\\"kneehighs\\\",\\\"high-top hiking sneakers\\\",\\\"squatting\\\",\\\"holding umbrella\\\",\\\"under umbrella\\\",\\\"petting\\\",\\\"stroking\\\",\\\"touching\\\"],\\\"caption\\\":\\\"1girl, solo, an original girl with white hair tied in a high ponytail and sidelocks framing her face, squatting on the wet ground under umbrella. She wears a white serafuku with short sleeves, shirt tucked in, and a short skirt with shorts under skirt, her wet clothes slightly dampened by the rain. She is equipped with elbow pads, fingerless gloves, knee pads, white legwear kneehighs, and high-top hiking sneakers. With an expressionless face, she is staring quietly at the orange cat on the ground, holding umbrella in one hand and extending her other hand forward, gently petting and stroking the cat.\\\"},{\\\"bbox\\\":[280,20,520,304],\\\"caption\\\":\\\"An orange cat lying on ground on the wet floor of the cyberpunk street, resting near the squatting girl's feet as her outstretched hand is touching, petting, and stroking its head.\\\",\\\"tags\\\":[\\\"orange cat\\\",\\\"on ground\\\"],\\\"label\\\":\\\"object\\\"}],\\\"bbox_coord_space\\\":\\\"abs_centralized\\\",\\\"bbox_format\\\":\\\"yxyx\\\"}\",\"text_out\":\"当前布局已编译（含人工修订）。画布尺寸：720 × 1280；生成工作流请使用相同尺寸。\",\"signature\":\"e4ab1b148b10234dff0072b179ce8449abb8d3099701f3d8b31a14a4d426c974\",\"source_key\":\"{\\\"bbox_coord_space\\\":\\\"abs\\\",\\\"bbox_format\\\":\\\"xyxy\\\",\\\"height\\\":1280,\\\"items\\\":[{\\\"bbox\\\":[64,160,624,620],\\\"caption\\\":\\\"A clear vinyl transparent umbrella held overhead in the falling rain, with raindrops beading and trickling across its translucent dome canopy while reflecting cyan and magenta glints from the surrounding neon lights and neon sign.\\\",\\\"label\\\":\\\"object\\\",\\\"tags\\\":[\\\"transparent umbrella\\\",\\\"rain\\\"]},{\\\"bbox\\\":[96,360,560,1140],\\\"caption\\\":\\\"1girl, solo, an original girl with white hair tied in a high ponytail and sidelocks framing her face, squatting on the wet ground under umbrella. She wears a white serafuku with short sleeves, shirt tucked in, and a short skirt with shorts under skirt, her wet clothes slightly dampened by the rain. She is equipped with elbow pads, fingerless gloves, knee pads, white legwear kneehighs, and high-top hiking sneakers. With an expressionless face, she is staring quietly at the orange cat on the ground, holding umbrella in one hand and extending her other hand forward, gently petting and stroking the cat.\\\",\\\"label\\\":\\\"character\\\",\\\"tags\\\":[\\\"1girl\\\",\\\"solo\\\",\\\"white hair\\\",\\\"high ponytail\\\",\\\"sidelocks\\\",\\\"expressionless\\\",\\\"staring\\\",\\\"white serafuku\\\",\\\"short sleeves\\\",\\\"shirt tucked in\\\",\\\"short skirt\\\",\\\"shorts under skirt\\\",\\\"wet clothes\\\",\\\"elbow pads\\\",\\\"fingerless gloves\\\",\\\"knee pads\\\",\\\"white legwear\\\",\\\"kneehighs\\\",\\\"high-top hiking sneakers\\\",\\\"squatting\\\",\\\"holding umbrella\\\",\\\"under umbrella\\\",\\\"petting\\\",\\\"stroking\\\",\\\"touching\\\"]},{\\\"bbox\\\":[380,920,664,1160],\\\"caption\\\":\\\"An orange cat lying on ground on the wet floor of the cyberpunk street, resting near the squatting girl's feet as her outstretched hand is touching, petting, and stroking its head.\\\",\\\"label\\\":\\\"object\\\",\\\"tags\\\":[\\\"orange cat\\\",\\\"on ground\\\"]}],\\\"summary\\\":{\\\"canvas\\\":\\\"single\\\",\\\"caption\\\":\\\"1girl, solo, white hair, high ponytail, sidelocks, expressionless, staring, white serafuku, short sleeves, shirt tucked in, short skirt, shorts under skirt, wet clothes, elbow pads, fingerless gloves, knee pads, white legwear, kneehighs, high-top hiking sneakers, squatting, holding umbrella, transparent umbrella, under umbrella, petting, stroking, touching, orange cat, on ground, rain, cyberpunk, science fiction, cityscape, street, neon lights, neon sign, wet ground, wet floor. A vertical cyberpunk science fiction cityscape street scene in the rain. On the wet ground and wet floor reflecting glowing neon lights and neon sign boards from towering futuristic buildings, a girl with white hair in a high ponytail and sidelocks is squatting under a transparent umbrella. Her white serafuku with short sleeves, shirt tucked in, short skirt, and shorts under skirt has slightly wet clothes from the rain, paired with elbow pads, fingerless gloves, knee pads, white legwear kneehighs, and high-top hiking sneakers. With an expressionless face, she is staring at an orange cat lying on ground before her, holding umbrella with one hand while reaching out with the other hand, petting and stroking the orange cat.\\\"},\\\"width\\\":720}\"},\"last_applied_job\":\"e90d0cfb-b86e-4cb3-b0cd-22d3fa947ab7\"}",
         ""
       ],
       "widgets_values_named": {
-        "layout_state": "{\"version\":1,\"width\":912,\"height\":1216,\"summary\":\"1girl, petite, solo, beret, ankle boots, belt boots, boots, low twintails, short twintails, blonde hair, red bow, emblem, blue eyes, brown capelet, gold buttons, white shirt, checkered bowtie, pleated skirt, white pantyhose, light smile, night, urban, on_rooftop, city_lights, skyline, skyscraper, lights, sitting, hanging_legs, dangling, playing_with_own_hair, looking_at_viewer, wind, stray_hair, magazine_cover, poster_(medium), cover, title, english_text. A modern artistic Xiaohongshu vertical cover design featuring a brightly lit anime illustration of a petite blonde girl sitting on a rooftop ledge at night with glowing city lights and skyscrapers in the background. Bold, dynamic editorial typography and sleek glassmorphism graphic badges frame the composition with high contrast for instant thumbnail readability.\",\"items\":[{\"label\":\"character\",\"tags\":[\"1girl\",\"petite\",\"solo\",\"blonde_hair\",\"low_twintails\",\"short_twintails\",\"beret\",\"brown_capelet\",\"pleated_skirt\",\"white_pantyhose\",\"ankle_boots\",\"sitting\",\"hanging_legs\",\"playing_with_own_hair\",\"looking_at_viewer\",\"light_smile\",\"wind\"],\"bbox\":[120,260,880,1180],\"caption\":\"1girl, petite, solo, blonde hair, low twintails, short twintails, red bow, beret, emblem, blue eyes, light smile, looking_at_viewer, playing_with_own_hair, tucking_hair, brown capelet, gold buttons, white shirt, checkered bowtie, pleated skirt, white pantyhose, ankle boots, belt boots, boots, sitting, hanging_legs, dangling, wind, stray_hair, on_rooftop. A petite girl with short low blonde twintails and blue eyes sitting on the edge of a brightly lit urban rooftop at night, her legs dangling freely over the ledge. She gently touches and twirls her windblown hair with one hand while looking at the viewer with a warm light smile as the night breeze lifts her capelet and pleated skirt.\",\"id\":\"d1c9de51-3c9d-4ad2-bf5f-9ddee126817c\"},{\"bbox\":[0,740,912,1216],\"label\":\"object\",\"caption\":\"on_rooftop, guard_rail, urban, night, city_lights, lights. Concrete rooftop ledge and metallic safety railing illuminated by bright ambient rooftop lighting and colorful bokeh city lights from the bustling metropolis below.\",\"id\":\"f029f4e2-1162-459d-ae5b-cc1472c30592\"},{\"caption\":\"Sleek modern editorial pill badge at the top left, rendered in crisp white and glowing cyan artistic sans-serif lettering with a semi-transparent frosted glass backing and a subtle gold star accent.\",\"text\":\"WenQiuYue · 在线提示词生成Agent\",\"label\":\"text\",\"bbox\":[48,48,660,128],\"id\":\"099157ad-355b-4f93-915e-3c8a1afb0006\"},{\"caption\":\"Extra-large, high-impact artistic display typography combining expressive brush tension with sleek modern geometric strokes. Crisp white fill with a warm golden-amber glow and clean dark outline against the night sky for instant thumbnail readability.\",\"bbox\":[48,144,864,360],\"text\":\"MOSS 交互式画板\\\\n现已正式支持！\",\"label\":\"text\",\"id\":\"dd9ca46a-9ae4-431e-b21e-9bda3d6cf220\"},{\"text\":\"Newbie LLM Formatter\\\\nComfyUI 插件重磅更新\",\"bbox\":[48,860,780,1020],\"caption\":\"Modern asymmetric editorial graphic card on the lower left with a translucent dark frosted glass backdrop and a diagonal gold accent bar. 'Newbie LLM Formatter' is rendered in bold futuristic display lettering in warm gold, paired with lively contemporary Chinese typography in crisp white below.\",\"label\":\"text\",\"id\":\"773efc91-8b48-45d9-8717-49713a4137de\"},{\"text\":\"可视化分区控图 · 提示词智能编译\",\"caption\":\"Stylish editorial sub-label in dynamic slanted modern lettering, rendered in bright cyan and white with minimalist vector bracket accents.\",\"bbox\":[48,1044,680,1140],\"label\":\"text\",\"id\":\"ccb9fc62-1012-4de4-a683-5bd23a647306\"}],\"strict_validation\":true,\"canvas_size\":[912,1216],\"editor_id\":\"168fbddf-a4de-4f01-b47b-f85645321124\",\"client_id\":\"e6345ea4-9f87-4904-b555-34cbd971973f\",\"agent\":{\"request\":\"你：1girl,petite,solo,beret, ankle boots, belt boots, boots, (low twintails:1.5), (short twintails:1.5), blonde hair, red bow, emblem, blue eyes, petite, brown capelet, gold buttons, white shirt, checkered bowtie, pleated skirt, white pantyhose\\n\\n在夜晚的都市天台，环境明亮，上述人物坐在天台的边缘，双腿悬空，一只手拨弄自己的头发，微笑（light smile）着看向镜头。微风吹动她的头发和衣服。\\n\",\"lock_layout\":false,\"model\":\"google/gemini-4-argon\",\"effort\":\"High\",\"thinking\":true,\"web_search\":true},\"ui\":{\"inspector_ratio\":0.7058138984053537},\"task\":null,\"summary_extra\":{\"palette\":[\"midnight blue\",\"warm gold\",\"crisp white\",\"neon cyan\",\"chestnut brown\"],\"canvas\":\"single\",\"meta\":[\"poster_(medium)\",\"magazine_cover\",\"cover\",\"contemporary\"]},\"output\":{\"fingerprint\":\"32be372570d3422bd7235934acf03f7d35b7bad418861a9d7fb3f666ab91e865\",\"prompt\":\"{\\\"summary\\\":{\\\"palette\\\":[\\\"midnight blue\\\",\\\"warm gold\\\",\\\"crisp white\\\",\\\"neon cyan\\\",\\\"chestnut brown\\\"],\\\"caption\\\":\\\"1girl, petite, solo, beret, ankle boots, belt boots, boots, low twintails, short twintails, blonde hair, red bow, emblem, blue eyes, brown capelet, gold buttons, white shirt, checkered bowtie, pleated skirt, white pantyhose, light smile, night, urban, on_rooftop, city_lights, skyline, skyscraper, lights, sitting, hanging_legs, dangling, playing_with_own_hair, looking_at_viewer, wind, stray_hair, magazine_cover, poster_(medium), cover, title, english_text. A modern artistic Xiaohongshu vertical cover design featuring a brightly lit anime illustration of a petite blonde girl sitting on a rooftop ledge at night with glowing city lights and skyscrapers in the background. Bold, dynamic editorial typography and sleek glassmorphism graphic badges frame the composition with high contrast for instant thumbnail readability.\\\",\\\"canvas\\\":\\\"single\\\",\\\"meta\\\":[\\\"poster_(medium)\\\",\\\"magazine_cover\\\",\\\"cover\\\",\\\"contemporary\\\"]},\\\"items\\\":[{\\\"label\\\":\\\"character\\\",\\\"tags\\\":[\\\"1girl\\\",\\\"petite\\\",\\\"solo\\\",\\\"blonde_hair\\\",\\\"low_twintails\\\",\\\"short_twintails\\\",\\\"beret\\\",\\\"brown_capelet\\\",\\\"pleated_skirt\\\",\\\"white_pantyhose\\\",\\\"ankle_boots\\\",\\\"sitting\\\",\\\"hanging_legs\\\",\\\"playing_with_own_hair\\\",\\\"looking_at_viewer\\\",\\\"light_smile\\\",\\\"wind\\\"],\\\"bbox\\\":[-348,-336,572,424],\\\"caption\\\":\\\"1girl, petite, solo, blonde hair, low twintails, short twintails, red bow, beret, emblem, blue eyes, light smile, looking_at_viewer, playing_with_own_hair, tucking_hair, brown capelet, gold buttons, white shirt, checkered bowtie, pleated skirt, white pantyhose, ankle boots, belt boots, boots, sitting, hanging_legs, dangling, wind, stray_hair, on_rooftop. A petite girl with short low blonde twintails and blue eyes sitting on the edge of a brightly lit urban rooftop at night, her legs dangling freely over the ledge. She gently touches and twirls her windblown hair with one hand while looking at the viewer with a warm light smile as the night breeze lifts her capelet and pleated skirt.\\\"},{\\\"bbox\\\":[132,-456,608,456],\\\"label\\\":\\\"object\\\",\\\"caption\\\":\\\"on_rooftop, guard_rail, urban, night, city_lights, lights. Concrete rooftop ledge and metallic safety railing illuminated by bright ambient rooftop lighting and colorful bokeh city lights from the bustling metropolis below.\\\"},{\\\"caption\\\":\\\"Sleek modern editorial pill badge at the top left, rendered in crisp white and glowing cyan artistic sans-serif lettering with a semi-transparent frosted glass backing and a subtle gold star accent.\\\",\\\"text\\\":\\\"WenQiuYue · 在线提示词生成Agent\\\",\\\"label\\\":\\\"text\\\",\\\"bbox\\\":[-560,-408,-480,204]},{\\\"caption\\\":\\\"Extra-large, high-impact artistic display typography combining expressive brush tension with sleek modern geometric strokes. Crisp white fill with a warm golden-amber glow and clean dark outline against the night sky for instant thumbnail readability.\\\",\\\"bbox\\\":[-464,-408,-248,408],\\\"text\\\":\\\"MOSS 交互式画板\\\\\\\\n现已正式支持！\\\",\\\"label\\\":\\\"text\\\"},{\\\"text\\\":\\\"Newbie LLM Formatter\\\\\\\\nComfyUI 插件重磅更新\\\",\\\"bbox\\\":[252,-408,412,324],\\\"caption\\\":\\\"Modern asymmetric editorial graphic card on the lower left with a translucent dark frosted glass backdrop and a diagonal gold accent bar. 'Newbie LLM Formatter' is rendered in bold futuristic display lettering in warm gold, paired with lively contemporary Chinese typography in crisp white below.\\\",\\\"label\\\":\\\"text\\\"},{\\\"text\\\":\\\"可视化分区控图 · 提示词智能编译\\\",\\\"caption\\\":\\\"Stylish editorial sub-label in dynamic slanted modern lettering, rendered in bright cyan and white with minimalist vector bracket accents.\\\",\\\"bbox\\\":[436,-408,532,224],\\\"label\\\":\\\"text\\\"}],\\\"bbox_coord_space\\\":\\\"abs_centralized\\\",\\\"bbox_format\\\":\\\"yxyx\\\"}\",\"text_out\":\"1. 画布尺寸说明：本次 Layout 草稿画布尺寸为宽度 912 px、高度 1216 px（竖版 3:4 比例），请在生图工作流中使用相同的宽高参数（912×1216）。2. 标签采用说明：完全保留了用户提供的角色与服饰标签（1girl, petite, solo, beret, ankle boots, belt boots, boots, low twintails, short twintails, blonde hair, red bow, emblem, blue eyes, brown capelet, gold buttons, white shirt, checkered bowtie, pleated skirt, white pantyhose, light smile），并结合检索补充了夜景天台与动态标签（night, urban, on_rooftop, city_lights, skyline, skyscraper, lights, sitting, hanging_legs, dangling, playing_with_own_hair, tucking_hair, looking_at_viewer, wind, stray_hair）以及封面海报媒介标签（magazine_cover, poster_(medium), cover, title, english_text, contemporary）。3. 构图与空间关系：采用现代潮流杂志/小红书爆款封面的上下分层与左对齐视觉动线。主视觉人物置于中景偏右（原始坐标 [120, 260, 880, 1180]），坐在底部天台边缘（原始坐标 [0, 740, 912, 1216]）双腿悬空；顶部预留夜空区域放置「WenQiuYue · 在线提示词生成Agent」胶囊徽章（[48, 48, 660, 128]）与超大主标题「MOSS 交互式画板 现已正式支持！」（[48, 144, 864, 360]）；左下角腿部旁侧空间布置磨砂玻璃质感的副标题卡片「Newbie LLM Formatter ComfyUI 插件重磅更新」（[48, 860, 780, 1020]）及底部卖点角标「可视化分区控图 · 提示词智能编译」（[48, 1044, 680, 1140]），既保证缩略图一眼可读，又不遮挡人物面部与核心姿态。4. 光照与色彩设计：以午夜蓝（midnight blue）与璀璨城市霓虹散景为底，环境光充足明亮，暖金色（warm gold）与霓虹青（neon cyan）作为文字发光与几何装饰点缀，与人物的金发、棕色披肩及白色丝袜形成高对比度现代艺术美感。5. 英文自然语言完整翻译：- 全局描述（summary.caption）：极具现代艺术感的小红书竖版封面设计，主图为明亮的夜景动漫插画：一位娇小的金发少女夜晚坐在天台边缘，背景是璀璨的城市灯光与摩天大楼。醒目灵动的现代杂志风艺术字体与精致的毛玻璃图形徽章环绕构图，通过高对比度确保缩略图下的瞬间可读性。- 角色描述（character）：一位梳着低短双马尾、蓝色眼眸的娇小金发少女夜晚坐在明亮的都市天台边缘，双腿在边缘自由悬空晃荡。她一只手轻轻拨弄被风吹起的发丝，带着浅浅的微笑看向镜头，夜风拂动她的棕色小披肩与百褶裙。- 场景物体描述（object）：混凝土天台边缘与金属安全护栏，被明亮的天台环境光以及下方繁华都市的绚丽散景灯光照亮。- 顶部徽章文字（text 1）：左上角流畅现代的杂志风胶囊徽章，采用清爽的白色与发光青色艺术无衬线字体，搭配半透明磨砂玻璃底板与精致的金色星形点缀。- 主标题文字（text 2）：超大号高冲击力艺术展示字体，将富有表现力的笔触张力与现代几何线条相结合；清爽的白色填充搭配温暖的金珀色外发光与干净的深色描边，衬托在夜空背景上，确保缩略图也能瞬间看清。- 左下副标题卡片（text 3）：左下角现代非对称杂志风图形卡片，带有半透明深色磨砂玻璃背景与斜向金色装饰条；'Newbie LLM Formatter' 采用温暖金色的粗体未来感展示字体，下方搭配活泼现代的纯白中文字体。- 底部角标文字（text 4）：采用动感倾斜现代字体的时尚杂志风底部副标签，以明亮的青色与白色呈现，并配有极简矢量括号装饰。\\n\\n画布尺寸：912 × 1216；生成工作流请使用相同尺寸。\",\"signature\":\"cace63487d59ae68da6710573d1ca9f40dc7ba8ddcc77f727576eda334cd0379\",\"source_key\":\"{\\\"bbox_coord_space\\\":\\\"abs\\\",\\\"bbox_format\\\":\\\"xyxy\\\",\\\"height\\\":1216,\\\"items\\\":[{\\\"bbox\\\":[120,260,880,1180],\\\"caption\\\":\\\"1girl, petite, solo, blonde hair, low twintails, short twintails, red bow, beret, emblem, blue eyes, light smile, looking_at_viewer, playing_with_own_hair, tucking_hair, brown capelet, gold buttons, white shirt, checkered bowtie, pleated skirt, white pantyhose, ankle boots, belt boots, boots, sitting, hanging_legs, dangling, wind, stray_hair, on_rooftop. A petite girl with short low blonde twintails and blue eyes sitting on the edge of a brightly lit urban rooftop at night, her legs dangling freely over the ledge. She gently touches and twirls her windblown hair with one hand while looking at the viewer with a warm light smile as the night breeze lifts her capelet and pleated skirt.\\\",\\\"label\\\":\\\"character\\\",\\\"tags\\\":[\\\"1girl\\\",\\\"petite\\\",\\\"solo\\\",\\\"blonde_hair\\\",\\\"low_twintails\\\",\\\"short_twintails\\\",\\\"beret\\\",\\\"brown_capelet\\\",\\\"pleated_skirt\\\",\\\"white_pantyhose\\\",\\\"ankle_boots\\\",\\\"sitting\\\",\\\"hanging_legs\\\",\\\"playing_with_own_hair\\\",\\\"looking_at_viewer\\\",\\\"light_smile\\\",\\\"wind\\\"]},{\\\"bbox\\\":[0,740,912,1216],\\\"caption\\\":\\\"on_rooftop, guard_rail, urban, night, city_lights, lights. Concrete rooftop ledge and metallic safety railing illuminated by bright ambient rooftop lighting and colorful bokeh city lights from the bustling metropolis below.\\\",\\\"label\\\":\\\"object\\\"},{\\\"bbox\\\":[48,48,660,128],\\\"caption\\\":\\\"Sleek modern editorial pill badge at the top left, rendered in crisp white and glowing cyan artistic sans-serif lettering with a semi-transparent frosted glass backing and a subtle gold star accent.\\\",\\\"label\\\":\\\"text\\\",\\\"text\\\":\\\"WenQiuYue · 在线提示词生成Agent\\\"},{\\\"bbox\\\":[48,144,864,360],\\\"caption\\\":\\\"Extra-large, high-impact artistic display typography combining expressive brush tension with sleek modern geometric strokes. Crisp white fill with a warm golden-amber glow and clean dark outline against the night sky for instant thumbnail readability.\\\",\\\"label\\\":\\\"text\\\",\\\"text\\\":\\\"MOSS 交互式画板\\\\\\\\n现已正式支持！\\\"},{\\\"bbox\\\":[48,860,780,1020],\\\"caption\\\":\\\"Modern asymmetric editorial graphic card on the lower left with a translucent dark frosted glass backdrop and a diagonal gold accent bar. 'Newbie LLM Formatter' is rendered in bold futuristic display lettering in warm gold, paired with lively contemporary Chinese typography in crisp white below.\\\",\\\"label\\\":\\\"text\\\",\\\"text\\\":\\\"Newbie LLM Formatter\\\\\\\\nComfyUI 插件重磅更新\\\"},{\\\"bbox\\\":[48,1044,680,1140],\\\"caption\\\":\\\"Stylish editorial sub-label in dynamic slanted modern lettering, rendered in bright cyan and white with minimalist vector bracket accents.\\\",\\\"label\\\":\\\"text\\\",\\\"text\\\":\\\"可视化分区控图 · 提示词智能编译\\\"}],\\\"summary\\\":{\\\"canvas\\\":\\\"single\\\",\\\"caption\\\":\\\"1girl, petite, solo, beret, ankle boots, belt boots, boots, low twintails, short twintails, blonde hair, red bow, emblem, blue eyes, brown capelet, gold buttons, white shirt, checkered bowtie, pleated skirt, white pantyhose, light smile, night, urban, on_rooftop, city_lights, skyline, skyscraper, lights, sitting, hanging_legs, dangling, playing_with_own_hair, looking_at_viewer, wind, stray_hair, magazine_cover, poster_(medium), cover, title, english_text. A modern artistic Xiaohongshu vertical cover design featuring a brightly lit anime illustration of a petite blonde girl sitting on a rooftop ledge at night with glowing city lights and skyscrapers in the background. Bold, dynamic editorial typography and sleek glassmorphism graphic badges frame the composition with high contrast for instant thumbnail readability.\\\",\\\"meta\\\":[\\\"poster_(medium)\\\",\\\"magazine_cover\\\",\\\"cover\\\",\\\"contemporary\\\"],\\\"palette\\\":[\\\"midnight blue\\\",\\\"warm gold\\\",\\\"crisp white\\\",\\\"neon cyan\\\",\\\"chestnut brown\\\"]},\\\"width\\\":912}\"},\"last_applied_job\":\"d47f5330-66ff-48ea-b054-8ba4fe4b7587\"}",
+        "layout_state": "{\"version\":1,\"width\":720,\"height\":1280,\"summary\":\"1girl, solo, white hair, high ponytail, sidelocks, expressionless, staring, white serafuku, short sleeves, shirt tucked in, short skirt, shorts under skirt, wet clothes, elbow pads, fingerless gloves, knee pads, white legwear, kneehighs, high-top hiking sneakers, squatting, holding umbrella, transparent umbrella, under umbrella, petting, stroking, touching, orange cat, on ground, rain, cyberpunk, science fiction, cityscape, street, neon lights, neon sign, wet ground, wet floor. A vertical cyberpunk science fiction cityscape street scene in the rain. On the wet ground and wet floor reflecting glowing neon lights and neon sign boards from towering futuristic buildings, a girl with white hair in a high ponytail and sidelocks is squatting under a transparent umbrella. Her white serafuku with short sleeves, shirt tucked in, short skirt, and shorts under skirt has slightly wet clothes from the rain, paired with elbow pads, fingerless gloves, knee pads, white legwear kneehighs, and high-top hiking sneakers. With an expressionless face, she is staring at an orange cat lying on ground before her, holding umbrella with one hand while reaching out with the other hand, petting and stroking the orange cat.\",\"items\":[{\"label\":\"object\",\"caption\":\"A clear vinyl transparent umbrella held overhead in the falling rain, with raindrops beading and trickling across its translucent dome canopy while reflecting cyan and magenta glints from the surrounding neon lights and neon sign.\",\"tags\":[\"transparent umbrella\",\"rain\"],\"bbox\":[64,160,624,620],\"id\":\"1d48e76a-9a32-4cf1-94ea-c9a65446e107\"},{\"label\":\"character\",\"bbox\":[96,360,560,1140],\"tags\":[\"1girl\",\"solo\",\"white hair\",\"high ponytail\",\"sidelocks\",\"expressionless\",\"staring\",\"white serafuku\",\"short sleeves\",\"shirt tucked in\",\"short skirt\",\"shorts under skirt\",\"wet clothes\",\"elbow pads\",\"fingerless gloves\",\"knee pads\",\"white legwear\",\"kneehighs\",\"high-top hiking sneakers\",\"squatting\",\"holding umbrella\",\"under umbrella\",\"petting\",\"stroking\",\"touching\"],\"caption\":\"1girl, solo, an original girl with white hair tied in a high ponytail and sidelocks framing her face, squatting on the wet ground under umbrella. She wears a white serafuku with short sleeves, shirt tucked in, and a short skirt with shorts under skirt, her wet clothes slightly dampened by the rain. She is equipped with elbow pads, fingerless gloves, knee pads, white legwear kneehighs, and high-top hiking sneakers. With an expressionless face, she is staring quietly at the orange cat on the ground, holding umbrella in one hand and extending her other hand forward, gently petting and stroking the cat.\",\"id\":\"46eed83d-49b6-4d97-bff9-f8dace60a490\"},{\"bbox\":[380,920,664,1160],\"caption\":\"An orange cat lying on ground on the wet floor of the cyberpunk street, resting near the squatting girl's feet as her outstretched hand is touching, petting, and stroking its head.\",\"tags\":[\"orange cat\",\"on ground\"],\"label\":\"object\",\"id\":\"5107f323-bf3d-4ff8-9782-0191b76aee72\"}],\"strict_validation\":true,\"canvas_size\":[720,1280],\"editor_id\":\"168fbddf-a4de-4f01-b47b-f85645321124\",\"client_id\":\"689b07cc-810c-458f-bb28-3baeede802bb\",\"agent\":{\"request\":\"\",\"model\":\"google/gemini-4-argon\",\"effort\":\"High\",\"thinking\":true,\"web_search\":true,\"lock_layout\":false},\"ui\":{\"inspector_ratio\":0.5972629517115432},\"task\":null,\"summary_extra\":{\"canvas\":\"single\"},\"output\":{\"fingerprint\":\"b185e5ad599e941c5ca5d390a1beed83405b88f714c46a3865134c70ca6d17e4\",\"prompt\":\"{\\\"summary\\\":{\\\"canvas\\\":\\\"single\\\",\\\"caption\\\":\\\"1girl, solo, white hair, high ponytail, sidelocks, expressionless, staring, white serafuku, short sleeves, shirt tucked in, short skirt, shorts under skirt, wet clothes, elbow pads, fingerless gloves, knee pads, white legwear, kneehighs, high-top hiking sneakers, squatting, holding umbrella, transparent umbrella, under umbrella, petting, stroking, touching, orange cat, on ground, rain, cyberpunk, science fiction, cityscape, street, neon lights, neon sign, wet ground, wet floor. A vertical cyberpunk science fiction cityscape street scene in the rain. On the wet ground and wet floor reflecting glowing neon lights and neon sign boards from towering futuristic buildings, a girl with white hair in a high ponytail and sidelocks is squatting under a transparent umbrella. Her white serafuku with short sleeves, shirt tucked in, short skirt, and shorts under skirt has slightly wet clothes from the rain, paired with elbow pads, fingerless gloves, knee pads, white legwear kneehighs, and high-top hiking sneakers. With an expressionless face, she is staring at an orange cat lying on ground before her, holding umbrella with one hand while reaching out with the other hand, petting and stroking the orange cat.\\\"},\\\"items\\\":[{\\\"label\\\":\\\"object\\\",\\\"caption\\\":\\\"A clear vinyl transparent umbrella held overhead in the falling rain, with raindrops beading and trickling across its translucent dome canopy while reflecting cyan and magenta glints from the surrounding neon lights and neon sign.\\\",\\\"tags\\\":[\\\"transparent umbrella\\\",\\\"rain\\\"],\\\"bbox\\\":[-480,-296,-20,264]},{\\\"label\\\":\\\"character\\\",\\\"bbox\\\":[-280,-264,500,200],\\\"tags\\\":[\\\"1girl\\\",\\\"solo\\\",\\\"white hair\\\",\\\"high ponytail\\\",\\\"sidelocks\\\",\\\"expressionless\\\",\\\"staring\\\",\\\"white serafuku\\\",\\\"short sleeves\\\",\\\"shirt tucked in\\\",\\\"short skirt\\\",\\\"shorts under skirt\\\",\\\"wet clothes\\\",\\\"elbow pads\\\",\\\"fingerless gloves\\\",\\\"knee pads\\\",\\\"white legwear\\\",\\\"kneehighs\\\",\\\"high-top hiking sneakers\\\",\\\"squatting\\\",\\\"holding umbrella\\\",\\\"under umbrella\\\",\\\"petting\\\",\\\"stroking\\\",\\\"touching\\\"],\\\"caption\\\":\\\"1girl, solo, an original girl with white hair tied in a high ponytail and sidelocks framing her face, squatting on the wet ground under umbrella. She wears a white serafuku with short sleeves, shirt tucked in, and a short skirt with shorts under skirt, her wet clothes slightly dampened by the rain. She is equipped with elbow pads, fingerless gloves, knee pads, white legwear kneehighs, and high-top hiking sneakers. With an expressionless face, she is staring quietly at the orange cat on the ground, holding umbrella in one hand and extending her other hand forward, gently petting and stroking the cat.\\\"},{\\\"bbox\\\":[280,20,520,304],\\\"caption\\\":\\\"An orange cat lying on ground on the wet floor of the cyberpunk street, resting near the squatting girl's feet as her outstretched hand is touching, petting, and stroking its head.\\\",\\\"tags\\\":[\\\"orange cat\\\",\\\"on ground\\\"],\\\"label\\\":\\\"object\\\"}],\\\"bbox_coord_space\\\":\\\"abs_centralized\\\",\\\"bbox_format\\\":\\\"yxyx\\\"}\",\"text_out\":\"当前布局已编译（含人工修订）。画布尺寸：720 × 1280；生成工作流请使用相同尺寸。\",\"signature\":\"e4ab1b148b10234dff0072b179ce8449abb8d3099701f3d8b31a14a4d426c974\",\"source_key\":\"{\\\"bbox_coord_space\\\":\\\"abs\\\",\\\"bbox_format\\\":\\\"xyxy\\\",\\\"height\\\":1280,\\\"items\\\":[{\\\"bbox\\\":[64,160,624,620],\\\"caption\\\":\\\"A clear vinyl transparent umbrella held overhead in the falling rain, with raindrops beading and trickling across its translucent dome canopy while reflecting cyan and magenta glints from the surrounding neon lights and neon sign.\\\",\\\"label\\\":\\\"object\\\",\\\"tags\\\":[\\\"transparent umbrella\\\",\\\"rain\\\"]},{\\\"bbox\\\":[96,360,560,1140],\\\"caption\\\":\\\"1girl, solo, an original girl with white hair tied in a high ponytail and sidelocks framing her face, squatting on the wet ground under umbrella. She wears a white serafuku with short sleeves, shirt tucked in, and a short skirt with shorts under skirt, her wet clothes slightly dampened by the rain. She is equipped with elbow pads, fingerless gloves, knee pads, white legwear kneehighs, and high-top hiking sneakers. With an expressionless face, she is staring quietly at the orange cat on the ground, holding umbrella in one hand and extending her other hand forward, gently petting and stroking the cat.\\\",\\\"label\\\":\\\"character\\\",\\\"tags\\\":[\\\"1girl\\\",\\\"solo\\\",\\\"white hair\\\",\\\"high ponytail\\\",\\\"sidelocks\\\",\\\"expressionless\\\",\\\"staring\\\",\\\"white serafuku\\\",\\\"short sleeves\\\",\\\"shirt tucked in\\\",\\\"short skirt\\\",\\\"shorts under skirt\\\",\\\"wet clothes\\\",\\\"elbow pads\\\",\\\"fingerless gloves\\\",\\\"knee pads\\\",\\\"white legwear\\\",\\\"kneehighs\\\",\\\"high-top hiking sneakers\\\",\\\"squatting\\\",\\\"holding umbrella\\\",\\\"under umbrella\\\",\\\"petting\\\",\\\"stroking\\\",\\\"touching\\\"]},{\\\"bbox\\\":[380,920,664,1160],\\\"caption\\\":\\\"An orange cat lying on ground on the wet floor of the cyberpunk street, resting near the squatting girl's feet as her outstretched hand is touching, petting, and stroking its head.\\\",\\\"label\\\":\\\"object\\\",\\\"tags\\\":[\\\"orange cat\\\",\\\"on ground\\\"]}],\\\"summary\\\":{\\\"canvas\\\":\\\"single\\\",\\\"caption\\\":\\\"1girl, solo, white hair, high ponytail, sidelocks, expressionless, staring, white serafuku, short sleeves, shirt tucked in, short skirt, shorts under skirt, wet clothes, elbow pads, fingerless gloves, knee pads, white legwear, kneehighs, high-top hiking sneakers, squatting, holding umbrella, transparent umbrella, under umbrella, petting, stroking, touching, orange cat, on ground, rain, cyberpunk, science fiction, cityscape, street, neon lights, neon sign, wet ground, wet floor. A vertical cyberpunk science fiction cityscape street scene in the rain. On the wet ground and wet floor reflecting glowing neon lights and neon sign boards from towering futuristic buildings, a girl with white hair in a high ponytail and sidelocks is squatting under a transparent umbrella. Her white serafuku with short sleeves, shirt tucked in, short skirt, and shorts under skirt has slightly wet clothes from the rain, paired with elbow pads, fingerless gloves, knee pads, white legwear kneehighs, and high-top hiking sneakers. With an expressionless face, she is staring at an orange cat lying on ground before her, holding umbrella with one hand while reaching out with the other hand, petting and stroking the orange cat.\\\"},\\\"width\\\":720}\"},\"last_applied_job\":\"e90d0cfb-b86e-4cb3-b0cd-22d3fa947ab7\"}",
         "moss_layout_canvas": ""
       }
     },
@@ -939,12 +953,12 @@
       "id": 47,
       "type": "LLM_Xml_Style_Injector",
       "pos": [
-        1990,
-        -580
+        1960,
+        -710
       ],
       "size": [
         400,
-        210
+        350
       ],
       "flags": {},
       "order": 9,
@@ -953,7 +967,7 @@
         {
           "name": "xml_input",
           "type": "STRING",
-          "link": 55
+          "link": 73
         }
       ],
       "outputs": [
@@ -961,24 +975,27 @@
           "name": "xml_output",
           "type": "STRING",
           "links": [
-            58,
-            59
+            59,
+            64
           ]
         },
         {
           "name": "style_save_metadata",
           "type": "STRING",
-          "links": null
+          "links": [
+            60
+          ]
         }
       ],
       "properties": {
-        "ue_properties": {
-          "widget_ue_connectable": {},
-          "input_ue_unconnectable": {}
-        },
         "cnr_id": "llm_prompt_xml_formatter",
         "ver": "db6a08a62d4d0b278305697be085c556387178d1",
-        "Node name for S&R": "LLM_Xml_Style_Injector"
+        "Node name for S&R": "LLM_Xml_Style_Injector",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.5.2"
+        }
       },
       "widgets_values": [
         "MOSS",
@@ -1013,15 +1030,15 @@
       "id": 48,
       "type": "ShowText|pysssss",
       "pos": [
-        2675.1403477342287,
-        -672.5079796205812
+        2680,
+        -750
       ],
       "size": [
-        710,
-        460
+        730,
+        540
       ],
       "flags": {},
-      "order": 13,
+      "order": 12,
       "mode": 0,
       "inputs": [
         {
@@ -1042,19 +1059,280 @@
       ],
       "title": "展示文本",
       "properties": {
-        "ue_properties": {
-          "widget_ue_connectable": {},
-          "input_ue_unconnectable": {}
-        },
         "cnr_id": "comfyui-custom-scripts",
         "ver": "f2838ed5e59de4d73cde5c98354b87a8d3200190",
-        "Node name for S&R": "ShowText|pysssss"
+        "Node name for S&R": "ShowText|pysssss",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.5.2"
+        }
       },
       "widgets_values": [
-        "<|style|> painterly anime illustration, impasto, broad palette-knife color planes, thick opaque paint ridges following the direction of each form, ultramarine shadows contrasted with warm apricot and cadmium-yellow highlights, angular overlapping strokes, selectively simplified contours, small precise facial details surrounded by bold broken color masses, exposed canvas between a few strokes, strong value grouping <|/style|>\n\n{\"summary\":{\"palette\":[\"midnight blue\",\"warm gold\",\"crisp white\",\"neon cyan\",\"chestnut brown\"],\"caption\":\"1girl, petite, solo, beret, ankle boots, belt boots, boots, low twintails, short twintails, blonde hair, red bow, emblem, blue eyes, brown capelet, gold buttons, white shirt, checkered bowtie, pleated skirt, white pantyhose, light smile, night, urban, on_rooftop, city_lights, skyline, skyscraper, lights, sitting, hanging_legs, dangling, playing_with_own_hair, looking_at_viewer, wind, stray_hair, magazine_cover, poster_(medium), cover, title, english_text. A modern artistic Xiaohongshu vertical cover design featuring a brightly lit anime illustration of a petite blonde girl sitting on a rooftop ledge at night with glowing city lights and skyscrapers in the background. Bold, dynamic editorial typography and sleek glassmorphism graphic badges frame the composition with high contrast for instant thumbnail readability.\",\"canvas\":\"single\",\"meta\":[\"poster_(medium)\",\"magazine_cover\",\"cover\",\"contemporary\"]},\"items\":[{\"label\":\"character\",\"tags\":[\"1girl\",\"petite\",\"solo\",\"blonde_hair\",\"low_twintails\",\"short_twintails\",\"beret\",\"brown_capelet\",\"pleated_skirt\",\"white_pantyhose\",\"ankle_boots\",\"sitting\",\"hanging_legs\",\"playing_with_own_hair\",\"looking_at_viewer\",\"light_smile\",\"wind\"],\"bbox\":[-348,-336,572,424],\"caption\":\"1girl, petite, solo, blonde hair, low twintails, short twintails, red bow, beret, emblem, blue eyes, light smile, looking_at_viewer, playing_with_own_hair, tucking_hair, brown capelet, gold buttons, white shirt, checkered bowtie, pleated skirt, white pantyhose, ankle boots, belt boots, boots, sitting, hanging_legs, dangling, wind, stray_hair, on_rooftop. A petite girl with short low blonde twintails and blue eyes sitting on the edge of a brightly lit urban rooftop at night, her legs dangling freely over the ledge. She gently touches and twirls her windblown hair with one hand while looking at the viewer with a warm light smile as the night breeze lifts her capelet and pleated skirt.\"},{\"bbox\":[132,-456,608,456],\"label\":\"object\",\"caption\":\"on_rooftop, guard_rail, urban, night, city_lights, lights. Concrete rooftop ledge and metallic safety railing illuminated by bright ambient rooftop lighting and colorful bokeh city lights from the bustling metropolis below.\"},{\"caption\":\"Sleek modern editorial pill badge at the top left, rendered in crisp white and glowing cyan artistic sans-serif lettering with a semi-transparent frosted glass backing and a subtle gold star accent.\",\"text\":\"WenQiuYue · 在线提示词生成Agent\",\"label\":\"text\",\"bbox\":[-560,-408,-480,204]},{\"caption\":\"Extra-large, high-impact artistic display typography combining expressive brush tension with sleek modern geometric strokes. Crisp white fill with a warm golden-amber glow and clean dark outline against the night sky for instant thumbnail readability.\",\"bbox\":[-464,-408,-248,408],\"text\":\"MOSS 交互式画板\\\\n现已正式支持！\",\"label\":\"text\"},{\"text\":\"Newbie LLM Formatter\\\\nComfyUI 插件重磅更新\",\"bbox\":[252,-408,412,324],\"caption\":\"Modern asymmetric editorial graphic card on the lower left with a translucent dark frosted glass backdrop and a diagonal gold accent bar. 'Newbie LLM Formatter' is rendered in bold futuristic display lettering in warm gold, paired with lively contemporary Chinese typography in crisp white below.\",\"label\":\"text\"},{\"text\":\"可视化分区控图 · 提示词智能编译\",\"caption\":\"Stylish editorial sub-label in dynamic slanted modern lettering, rendered in bright cyan and white with minimalist vector bracket accents.\",\"bbox\":[436,-408,532,224],\"label\":\"text\"}],\"bbox_coord_space\":\"abs_centralized\",\"bbox_format\":\"yxyx\"}"
+        "<|style|> painterly anime illustration, impasto, broad palette-knife color planes, thick opaque paint ridges following the direction of each form, ultramarine shadows contrasted with warm apricot and cadmium-yellow highlights, angular overlapping strokes, selectively simplified contours, small precise facial details surrounded by bold broken color masses, exposed canvas between a few strokes, strong value grouping <|/style|>\n\n{\"summary\":{\"canvas\":\"single\",\"caption\":\"1girl, solo, white hair, high ponytail, sidelocks, expressionless, staring, white serafuku, short sleeves, shirt tucked in, short skirt, shorts under skirt, wet clothes, elbow pads, fingerless gloves, knee pads, white legwear, kneehighs, high-top hiking sneakers, squatting, holding umbrella, transparent umbrella, under umbrella, petting, stroking, touching, orange cat, on ground, rain, cyberpunk, science fiction, cityscape, street, neon lights, neon sign, wet ground, wet floor. A vertical cyberpunk science fiction cityscape street scene in the rain. On the wet ground and wet floor reflecting glowing neon lights and neon sign boards from towering futuristic buildings, a girl with white hair in a high ponytail and sidelocks is squatting under a transparent umbrella. Her white serafuku with short sleeves, shirt tucked in, short skirt, and shorts under skirt has slightly wet clothes from the rain, paired with elbow pads, fingerless gloves, knee pads, white legwear kneehighs, and high-top hiking sneakers. With an expressionless face, she is staring at an orange cat lying on ground before her, holding umbrella with one hand while reaching out with the other hand, petting and stroking the orange cat.\"},\"items\":[{\"label\":\"object\",\"caption\":\"A clear vinyl transparent umbrella held overhead in the falling rain, with raindrops beading and trickling across its translucent dome canopy while reflecting cyan and magenta glints from the surrounding neon lights and neon sign.\",\"tags\":[\"transparent umbrella\",\"rain\"],\"bbox\":[-480,-296,-20,264]},{\"label\":\"character\",\"bbox\":[-280,-264,500,200],\"tags\":[\"1girl\",\"solo\",\"white hair\",\"high ponytail\",\"sidelocks\",\"expressionless\",\"staring\",\"white serafuku\",\"short sleeves\",\"shirt tucked in\",\"short skirt\",\"shorts under skirt\",\"wet clothes\",\"elbow pads\",\"fingerless gloves\",\"knee pads\",\"white legwear\",\"kneehighs\",\"high-top hiking sneakers\",\"squatting\",\"holding umbrella\",\"under umbrella\",\"petting\",\"stroking\",\"touching\"],\"caption\":\"1girl, solo, an original girl with white hair tied in a high ponytail and sidelocks framing her face, squatting on the wet ground under umbrella. She wears a white serafuku with short sleeves, shirt tucked in, and a short skirt with shorts under skirt, her wet clothes slightly dampened by the rain. She is equipped with elbow pads, fingerless gloves, knee pads, white legwear kneehighs, and high-top hiking sneakers. With an expressionless face, she is staring quietly at the orange cat on the ground, holding umbrella in one hand and extending her other hand forward, gently petting and stroking the cat.\"},{\"bbox\":[280,20,520,304],\"caption\":\"An orange cat lying on ground on the wet floor of the cyberpunk street, resting near the squatting girl's feet as her outstretched hand is touching, petting, and stroking its head.\",\"tags\":[\"orange cat\",\"on ground\"],\"label\":\"object\"}],\"bbox_coord_space\":\"abs_centralized\",\"bbox_format\":\"yxyx\"}"
       ],
       "widgets_values_named": {
-        "text_undefined": "<|style|> painterly anime illustration, impasto, broad palette-knife color planes, thick opaque paint ridges following the direction of each form, ultramarine shadows contrasted with warm apricot and cadmium-yellow highlights, angular overlapping strokes, selectively simplified contours, small precise facial details surrounded by bold broken color masses, exposed canvas between a few strokes, strong value grouping <|/style|>\n\n{\"summary\":{\"palette\":[\"midnight blue\",\"warm gold\",\"crisp white\",\"neon cyan\",\"chestnut brown\"],\"caption\":\"1girl, petite, solo, beret, ankle boots, belt boots, boots, low twintails, short twintails, blonde hair, red bow, emblem, blue eyes, brown capelet, gold buttons, white shirt, checkered bowtie, pleated skirt, white pantyhose, light smile, night, urban, on_rooftop, city_lights, skyline, skyscraper, lights, sitting, hanging_legs, dangling, playing_with_own_hair, looking_at_viewer, wind, stray_hair, magazine_cover, poster_(medium), cover, title, english_text. A modern artistic Xiaohongshu vertical cover design featuring a brightly lit anime illustration of a petite blonde girl sitting on a rooftop ledge at night with glowing city lights and skyscrapers in the background. Bold, dynamic editorial typography and sleek glassmorphism graphic badges frame the composition with high contrast for instant thumbnail readability.\",\"canvas\":\"single\",\"meta\":[\"poster_(medium)\",\"magazine_cover\",\"cover\",\"contemporary\"]},\"items\":[{\"label\":\"character\",\"tags\":[\"1girl\",\"petite\",\"solo\",\"blonde_hair\",\"low_twintails\",\"short_twintails\",\"beret\",\"brown_capelet\",\"pleated_skirt\",\"white_pantyhose\",\"ankle_boots\",\"sitting\",\"hanging_legs\",\"playing_with_own_hair\",\"looking_at_viewer\",\"light_smile\",\"wind\"],\"bbox\":[-348,-336,572,424],\"caption\":\"1girl, petite, solo, blonde hair, low twintails, short twintails, red bow, beret, emblem, blue eyes, light smile, looking_at_viewer, playing_with_own_hair, tucking_hair, brown capelet, gold buttons, white shirt, checkered bowtie, pleated skirt, white pantyhose, ankle boots, belt boots, boots, sitting, hanging_legs, dangling, wind, stray_hair, on_rooftop. A petite girl with short low blonde twintails and blue eyes sitting on the edge of a brightly lit urban rooftop at night, her legs dangling freely over the ledge. She gently touches and twirls her windblown hair with one hand while looking at the viewer with a warm light smile as the night breeze lifts her capelet and pleated skirt.\"},{\"bbox\":[132,-456,608,456],\"label\":\"object\",\"caption\":\"on_rooftop, guard_rail, urban, night, city_lights, lights. Concrete rooftop ledge and metallic safety railing illuminated by bright ambient rooftop lighting and colorful bokeh city lights from the bustling metropolis below.\"},{\"caption\":\"Sleek modern editorial pill badge at the top left, rendered in crisp white and glowing cyan artistic sans-serif lettering with a semi-transparent frosted glass backing and a subtle gold star accent.\",\"text\":\"WenQiuYue · 在线提示词生成Agent\",\"label\":\"text\",\"bbox\":[-560,-408,-480,204]},{\"caption\":\"Extra-large, high-impact artistic display typography combining expressive brush tension with sleek modern geometric strokes. Crisp white fill with a warm golden-amber glow and clean dark outline against the night sky for instant thumbnail readability.\",\"bbox\":[-464,-408,-248,408],\"text\":\"MOSS 交互式画板\\\\n现已正式支持！\",\"label\":\"text\"},{\"text\":\"Newbie LLM Formatter\\\\nComfyUI 插件重磅更新\",\"bbox\":[252,-408,412,324],\"caption\":\"Modern asymmetric editorial graphic card on the lower left with a translucent dark frosted glass backdrop and a diagonal gold accent bar. 'Newbie LLM Formatter' is rendered in bold futuristic display lettering in warm gold, paired with lively contemporary Chinese typography in crisp white below.\",\"label\":\"text\"},{\"text\":\"可视化分区控图 · 提示词智能编译\",\"caption\":\"Stylish editorial sub-label in dynamic slanted modern lettering, rendered in bright cyan and white with minimalist vector bracket accents.\",\"bbox\":[436,-408,532,224],\"label\":\"text\"}],\"bbox_coord_space\":\"abs_centralized\",\"bbox_format\":\"yxyx\"}"
+        "text_0": "<|style|> painterly anime illustration, impasto, broad palette-knife color planes, thick opaque paint ridges following the direction of each form, ultramarine shadows contrasted with warm apricot and cadmium-yellow highlights, angular overlapping strokes, selectively simplified contours, small precise facial details surrounded by bold broken color masses, exposed canvas between a few strokes, strong value grouping <|/style|>\n\n{\"summary\":{\"canvas\":\"single\",\"caption\":\"1girl, solo, white hair, high ponytail, sidelocks, expressionless, staring, white serafuku, short sleeves, shirt tucked in, short skirt, shorts under skirt, wet clothes, elbow pads, fingerless gloves, knee pads, white legwear, kneehighs, high-top hiking sneakers, squatting, holding umbrella, transparent umbrella, under umbrella, petting, stroking, touching, orange cat, on ground, rain, cyberpunk, science fiction, cityscape, street, neon lights, neon sign, wet ground, wet floor. A vertical cyberpunk science fiction cityscape street scene in the rain. On the wet ground and wet floor reflecting glowing neon lights and neon sign boards from towering futuristic buildings, a girl with white hair in a high ponytail and sidelocks is squatting under a transparent umbrella. Her white serafuku with short sleeves, shirt tucked in, short skirt, and shorts under skirt has slightly wet clothes from the rain, paired with elbow pads, fingerless gloves, knee pads, white legwear kneehighs, and high-top hiking sneakers. With an expressionless face, she is staring at an orange cat lying on ground before her, holding umbrella with one hand while reaching out with the other hand, petting and stroking the orange cat.\"},\"items\":[{\"label\":\"object\",\"caption\":\"A clear vinyl transparent umbrella held overhead in the falling rain, with raindrops beading and trickling across its translucent dome canopy while reflecting cyan and magenta glints from the surrounding neon lights and neon sign.\",\"tags\":[\"transparent umbrella\",\"rain\"],\"bbox\":[-480,-296,-20,264]},{\"label\":\"character\",\"bbox\":[-280,-264,500,200],\"tags\":[\"1girl\",\"solo\",\"white hair\",\"high ponytail\",\"sidelocks\",\"expressionless\",\"staring\",\"white serafuku\",\"short sleeves\",\"shirt tucked in\",\"short skirt\",\"shorts under skirt\",\"wet clothes\",\"elbow pads\",\"fingerless gloves\",\"knee pads\",\"white legwear\",\"kneehighs\",\"high-top hiking sneakers\",\"squatting\",\"holding umbrella\",\"under umbrella\",\"petting\",\"stroking\",\"touching\"],\"caption\":\"1girl, solo, an original girl with white hair tied in a high ponytail and sidelocks framing her face, squatting on the wet ground under umbrella. She wears a white serafuku with short sleeves, shirt tucked in, and a short skirt with shorts under skirt, her wet clothes slightly dampened by the rain. She is equipped with elbow pads, fingerless gloves, knee pads, white legwear kneehighs, and high-top hiking sneakers. With an expressionless face, she is staring quietly at the orange cat on the ground, holding umbrella in one hand and extending her other hand forward, gently petting and stroking the cat.\"},{\"bbox\":[280,20,520,304],\"caption\":\"An orange cat lying on ground on the wet floor of the cyberpunk street, resting near the squatting girl's feet as her outstretched hand is touching, petting, and stroking its head.\",\"tags\":[\"orange cat\",\"on ground\"],\"label\":\"object\"}],\"bbox_coord_space\":\"abs_centralized\",\"bbox_format\":\"yxyx\"}"
+      }
+    },
+    {
+      "id": 49,
+      "type": "LLM_Style_Saver",
+      "pos": [
+        2680,
+        -130
+      ],
+      "size": [
+        270,
+        110
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "text_input",
+          "type": "STRING",
+          "link": 60
+        }
+      ],
+      "outputs": [
+        {
+          "name": "extracted_tags",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "llm_prompt_xml_formatter",
+        "ver": "db6a08a62d4d0b278305697be085c556387178d1",
+        "Node name for S&R": "LLM_Style_Saver",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.5.2"
+        }
+      },
+      "widgets_values": [
+        "流线几何矢量扁平风",
+        false,
+        "MOSS"
+      ],
+      "widgets_values_named": {
+        "preset_name": "流线几何矢量扁平风",
+        "save_trigger": false,
+        "mode": "MOSS"
+      }
+    },
+    {
+      "id": 54,
+      "type": "ImageCompressor",
+      "pos": [
+        3520,
+        430
+      ],
+      "size": [
+        510,
+        800
+      ],
+      "flags": {
+        "collapsed": false
+      },
+      "order": 20,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 616
+        }
+      ],
+      "outputs": [
+        {
+          "name": "compression_info",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageCompressor",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.5.2"
+        }
+      },
+      "widgets_values": [
+        "JPEG",
+        90,
+        1,
+        5,
+        true,
+        "compressed_",
+        "%date:yyyyMMdd%/压缩/%LLM_Xml_Style_Injector.preset%"
+      ],
+      "widgets_values_named": {
+        "format": "JPEG",
+        "quality": 90,
+        "resize_factor": 1,
+        "compression_level": 5,
+        "save_image": true,
+        "output_prefix": "compressed_",
+        "output_path": "%date:yyyyMMdd%/压缩/%LLM_Xml_Style_Injector.preset%"
+      }
+    },
+    {
+      "id": 235,
+      "type": "ed604760-6987-443c-8227-51982966859a",
+      "pos": [
+        2470,
+        350
+      ],
+      "size": [
+        250,
+        310
+      ],
+      "flags": {
+        "collapsed": false
+      },
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 609
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 610
+        },
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 611
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 612
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 613
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            616,
+            617
+          ]
+        },
+        {
+          "name": "upscaled_images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "title": "高清重绘",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.5.1",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.5.2"
+        },
+        "proxyWidgetErrorQuarantine": [
+          {
+            "originalEntry": [
+              "119",
+              "control_after_generate"
+            ],
+            "reason": "missingSubgraphInput",
+            "attemptedAtVersion": 1
+          }
+        ],
+        "previewExposures": [
+          {
+            "name": "$$canvas-image-preview",
+            "sourceNodeId": "119",
+            "sourcePreviewName": "$$canvas-image-preview"
+          }
+        ]
+      },
+      "widgets_values": [
+        438574797523205,
+        1,
+        8,
+        "euler",
+        "simple",
+        0.1,
+        1.6
+      ],
+      "widgets_values_named": {
+        "seed": 438574797523205,
+        "cfg": 1,
+        "steps": 8,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 0.1,
+        "resize_type.scale": 1.6
+      }
+    },
+    {
+      "id": 237,
+      "type": "SaveImage",
+      "pos": [
+        2840,
+        530
+      ],
+      "size": [
+        450,
+        670
+      ],
+      "flags": {},
+      "order": 21,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 617
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.43.1",
+        "Node name for S&R": "SaveImage",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.5.2"
+        }
+      },
+      "widgets_values": [
+        "%date:yyyyMMdd%/二采/MOSS-%date:yyyyMMdd%-%LLM_Xml_Style_Injector.preset%"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "%date:yyyyMMdd%/二采/MOSS-%date:yyyyMMdd%-%LLM_Xml_Style_Injector.preset%"
       }
     }
   ],
@@ -1156,31 +1434,23 @@
       "MODEL"
     ],
     [
-      55,
-      46,
-      0,
+      59,
       47,
+      0,
+      48,
       0,
       "STRING"
     ],
     [
-      56,
-      46,
+      60,
+      47,
       1,
-      6,
+      49,
       0,
-      "INT"
+      "STRING"
     ],
     [
-      57,
-      46,
-      2,
-      6,
-      1,
-      "INT"
-    ],
-    [
-      58,
+      64,
       47,
       0,
       4,
@@ -1188,25 +1458,844 @@
       "STRING"
     ],
     [
-      59,
+      73,
+      46,
+      0,
       47,
       0,
-      48,
-      0,
       "STRING"
+    ],
+    [
+      74,
+      46,
+      1,
+      6,
+      0,
+      "INT"
+    ],
+    [
+      75,
+      46,
+      2,
+      6,
+      1,
+      "INT"
+    ],
+    [
+      609,
+      17,
+      0,
+      235,
+      0,
+      "IMAGE"
+    ],
+    [
+      610,
+      21,
+      0,
+      235,
+      1,
+      "VAE"
+    ],
+    [
+      611,
+      1,
+      0,
+      235,
+      2,
+      "MODEL"
+    ],
+    [
+      612,
+      4,
+      0,
+      235,
+      3,
+      "CONDITIONING"
+    ],
+    [
+      613,
+      5,
+      0,
+      235,
+      4,
+      "CONDITIONING"
+    ],
+    [
+      616,
+      235,
+      0,
+      54,
+      0,
+      "IMAGE"
+    ],
+    [
+      617,
+      235,
+      0,
+      237,
+      0,
+      "IMAGE"
     ]
   ],
   "groups": [],
+  "definitions": {
+    "subgraphs": [
+      {
+        "id": "ed604760-6987-443c-8227-51982966859a",
+        "version": 1,
+        "state": {
+          "lastGroupId": 8,
+          "lastNodeId": 237,
+          "lastLinkId": 617,
+          "lastRerouteId": 0
+        },
+        "revision": 0,
+        "config": {},
+        "name": "New Subgraph",
+        "inputNode": {
+          "id": -10,
+          "bounding": [
+            2856.734277853638,
+            1365.3490896181502,
+            146.126953125,
+            288
+          ]
+        },
+        "outputNode": {
+          "id": -20,
+          "bounding": [
+            4653.205115953777,
+            1405.3490896181502,
+            146.4609375,
+            88
+          ]
+        },
+        "inputs": [
+          {
+            "id": "c585b718-372a-4730-a105-311b1fb5419b",
+            "name": "image",
+            "type": "IMAGE",
+            "linkIds": [
+              585
+            ],
+            "localized_name": "图像",
+            "pos": [
+              2978.861230978638,
+              1389.3490896181502
+            ]
+          },
+          {
+            "id": "e203c728-5424-4824-ac14-9861749734d9",
+            "name": "vae",
+            "type": "VAE",
+            "linkIds": [
+              257,
+              266
+            ],
+            "localized_name": "vae",
+            "pos": [
+              2978.861230978638,
+              1409.3490896181502
+            ]
+          },
+          {
+            "id": "c9cb8b75-1e11-482a-bba0-19e33f9901cc",
+            "name": "model",
+            "type": "MODEL",
+            "linkIds": [
+              614
+            ],
+            "localized_name": "模型",
+            "pos": [
+              2978.861230978638,
+              1429.3490896181502
+            ]
+          },
+          {
+            "id": "85b1b44f-222d-4fb4-9ee9-8356569eaf3c",
+            "name": "positive",
+            "type": "CONDITIONING",
+            "linkIds": [
+              259
+            ],
+            "localized_name": "正面条件",
+            "pos": [
+              2978.861230978638,
+              1449.3490896181502
+            ]
+          },
+          {
+            "id": "b6b55134-09d8-4680-a727-b4c9a6d7785c",
+            "name": "negative",
+            "type": "CONDITIONING",
+            "linkIds": [
+              260
+            ],
+            "localized_name": "负面条件",
+            "pos": [
+              2978.861230978638,
+              1469.3490896181502
+            ]
+          },
+          {
+            "id": "c1df72a2-9010-41e1-89ba-9b08baa1513b",
+            "name": "seed",
+            "type": "INT",
+            "linkIds": [
+              601
+            ],
+            "pos": [
+              2978.861230978638,
+              1489.3490896181502
+            ]
+          },
+          {
+            "id": "476d8b9f-da44-4246-a664-12aa968ac9ae",
+            "name": "cfg",
+            "type": "FLOAT",
+            "linkIds": [
+              602
+            ],
+            "pos": [
+              2978.861230978638,
+              1509.3490896181502
+            ]
+          },
+          {
+            "id": "09fa5bcd-3526-4ca4-85c3-7f318f60e6f6",
+            "name": "steps",
+            "type": "INT",
+            "linkIds": [
+              603
+            ],
+            "pos": [
+              2978.861230978638,
+              1529.3490896181502
+            ]
+          },
+          {
+            "id": "f12c0f74-c813-4ead-8af5-afccb4009cf9",
+            "name": "sampler_name",
+            "type": "COMBO",
+            "linkIds": [
+              604
+            ],
+            "pos": [
+              2978.861230978638,
+              1549.3490896181502
+            ]
+          },
+          {
+            "id": "2b381ed8-ae26-46fc-aa92-818282ac06f3",
+            "name": "scheduler",
+            "type": "COMBO",
+            "linkIds": [
+              605
+            ],
+            "pos": [
+              2978.861230978638,
+              1569.3490896181502
+            ]
+          },
+          {
+            "id": "02f09f48-57ee-418e-a858-1a54b648f2eb",
+            "name": "denoise",
+            "type": "FLOAT",
+            "linkIds": [
+              606
+            ],
+            "pos": [
+              2978.861230978638,
+              1589.3490896181502
+            ]
+          },
+          {
+            "id": "a43795bf-06c9-402b-a402-7ff4eaa69eb8",
+            "name": "resize_type.scale",
+            "type": "FLOAT",
+            "linkIds": [
+              607
+            ],
+            "pos": [
+              2978.861230978638,
+              1609.3490896181502
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "id": "fb8a5680-55c0-44b1-ac2e-92e8b3005bfb",
+            "name": "IMAGE",
+            "type": "IMAGE",
+            "linkIds": [
+              267
+            ],
+            "localized_name": "图像",
+            "pos": [
+              4677.205115953777,
+              1429.3490896181502
+            ]
+          },
+          {
+            "id": "5a8bfafd-6922-4bd6-9a20-445b35f747d4",
+            "name": "upscaled_images",
+            "type": "IMAGE",
+            "linkIds": [
+              595
+            ],
+            "pos": [
+              4677.205115953777,
+              1449.3490896181502
+            ]
+          }
+        ],
+        "widgets": [],
+        "nodes": [
+          {
+            "id": 164,
+            "type": "VAEDecodeTiled",
+            "pos": [
+              4560,
+              1120
+            ],
+            "size": [
+              270,
+              150
+            ],
+            "flags": {},
+            "order": 2,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "Latent",
+                "name": "samples",
+                "type": "LATENT",
+                "link": 265
+              },
+              {
+                "localized_name": "vae",
+                "name": "vae",
+                "type": "VAE",
+                "link": 266
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "图像",
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "links": [
+                  267
+                ]
+              }
+            ],
+            "properties": {
+              "cnr_id": "comfy-core",
+              "ver": "0.5.1",
+              "Node name for S&R": "VAEDecodeTiled",
+              "ue_properties": {
+                "widget_ue_connectable": {},
+                "input_ue_unconnectable": {},
+                "version": "7.5.2"
+              }
+            },
+            "widgets_values": [
+              512,
+              64,
+              64,
+              8
+            ],
+            "widgets_values_named": {
+              "tile_size": 512,
+              "overlap": 64,
+              "temporal_size": 64,
+              "temporal_overlap": 8
+            }
+          },
+          {
+            "id": 118,
+            "type": "VAEEncode",
+            "pos": [
+              3950,
+              1540
+            ],
+            "size": [
+              140,
+              50
+            ],
+            "flags": {
+              "collapsed": false
+            },
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "像素",
+                "name": "pixels",
+                "type": "IMAGE",
+                "link": 586
+              },
+              {
+                "localized_name": "vae",
+                "name": "vae",
+                "type": "VAE",
+                "link": 257
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "Latent",
+                "name": "LATENT",
+                "type": "LATENT",
+                "links": [
+                  254
+                ]
+              }
+            ],
+            "properties": {
+              "cnr_id": "comfy-core",
+              "ver": "0.3.48",
+              "Node name for S&R": "VAEEncode",
+              "ue_properties": {
+                "widget_ue_connectable": {},
+                "input_ue_unconnectable": {},
+                "version": "7.5.2"
+              }
+            },
+            "color": "#222",
+            "bgcolor": "#000"
+          },
+          {
+            "id": 119,
+            "type": "KSampler",
+            "pos": [
+              4140,
+              1430
+            ],
+            "size": [
+              380,
+              740
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "模型",
+                "name": "model",
+                "type": "MODEL",
+                "link": 615
+              },
+              {
+                "localized_name": "正面条件",
+                "name": "positive",
+                "type": "CONDITIONING",
+                "link": 259
+              },
+              {
+                "localized_name": "负面条件",
+                "name": "negative",
+                "type": "CONDITIONING",
+                "link": 260
+              },
+              {
+                "localized_name": "Latent图像",
+                "name": "latent_image",
+                "type": "LATENT",
+                "link": 254
+              },
+              {
+                "localized_name": "种子",
+                "name": "seed",
+                "type": "INT",
+                "widget": {
+                  "name": "seed"
+                },
+                "link": 601
+              },
+              {
+                "localized_name": "步数",
+                "name": "steps",
+                "type": "INT",
+                "widget": {
+                  "name": "steps"
+                },
+                "link": 603
+              },
+              {
+                "localized_name": "cfg",
+                "name": "cfg",
+                "type": "FLOAT",
+                "widget": {
+                  "name": "cfg"
+                },
+                "link": 602
+              },
+              {
+                "localized_name": "采样器名称",
+                "name": "sampler_name",
+                "type": "COMBO",
+                "widget": {
+                  "name": "sampler_name"
+                },
+                "link": 604
+              },
+              {
+                "localized_name": "调度器",
+                "name": "scheduler",
+                "type": "COMBO",
+                "widget": {
+                  "name": "scheduler"
+                },
+                "link": 605
+              },
+              {
+                "localized_name": "降噪",
+                "name": "denoise",
+                "type": "FLOAT",
+                "widget": {
+                  "name": "denoise"
+                },
+                "link": 606
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "Latent",
+                "name": "LATENT",
+                "type": "LATENT",
+                "links": [
+                  265
+                ]
+              }
+            ],
+            "properties": {
+              "cnr_id": "comfy-core",
+              "ver": "0.3.48",
+              "Node name for S&R": "KSampler",
+              "ue_properties": {
+                "widget_ue_connectable": {},
+                "input_ue_unconnectable": {},
+                "version": "7.5.2"
+              }
+            },
+            "widgets_values": [
+              438574797523205,
+              "fixed",
+              20,
+              4.5,
+              "er_sde",
+              "simple",
+              0.19
+            ],
+            "widgets_values_named": {
+              "seed": 438574797523205,
+              "control_after_generate": "fixed",
+              "steps": 20,
+              "cfg": 4.5,
+              "sampler_name": "er_sde",
+              "scheduler": "simple",
+              "denoise": 0.19
+            },
+            "color": "#222",
+            "bgcolor": "#000"
+          },
+          {
+            "id": 222,
+            "type": "RTXVideoSuperResolution",
+            "pos": [
+              3300,
+              1290
+            ],
+            "size": [
+              290,
+              110
+            ],
+            "flags": {},
+            "order": 3,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "images",
+                "name": "images",
+                "type": "IMAGE",
+                "link": 585
+              },
+              {
+                "localized_name": "scale",
+                "name": "resize_type.scale",
+                "type": "FLOAT",
+                "widget": {
+                  "name": "resize_type.scale"
+                },
+                "link": 607
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "upscaled_images",
+                "name": "upscaled_images",
+                "type": "IMAGE",
+                "links": [
+                  586,
+                  595
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "RTXVideoSuperResolution",
+              "ue_properties": {
+                "widget_ue_connectable": {},
+                "version": "7.5.2",
+                "input_ue_unconnectable": {}
+              },
+              "cnr_id": "comfyui_nvidia_rtx_nodes",
+              "ver": "0.1.0",
+              "enableTabs": false,
+              "tabWidth": 65,
+              "tabXOffset": 10,
+              "hasSecondTab": false,
+              "secondTabText": "Send Back",
+              "secondTabOffset": 80,
+              "secondTabWidth": 65
+            },
+            "widgets_values": [
+              "scale by multiplier",
+              1.6,
+              "ULTRA"
+            ],
+            "widgets_values_named": {
+              "resize_type": "scale by multiplier",
+              "resize_type.scale": 1.6,
+              "quality": "ULTRA"
+            }
+          },
+          {
+            "id": 236,
+            "type": "LoraLoaderModelOnly",
+            "pos": [
+              3510,
+              1700
+            ],
+            "size": [
+              270,
+              90
+            ],
+            "flags": {},
+            "order": 4,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "模型",
+                "name": "model",
+                "type": "MODEL",
+                "link": 614
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "模型",
+                "name": "MODEL",
+                "type": "MODEL",
+                "links": [
+                  615
+                ]
+              }
+            ],
+            "properties": {
+              "cnr_id": "comfy-core",
+              "ver": "0.43.1",
+              "Node name for S&R": "LoraLoaderModelOnly",
+              "ue_properties": {
+                "widget_ue_connectable": {},
+                "input_ue_unconnectable": {},
+                "version": "7.5.2"
+              }
+            },
+            "widgets_values": [
+              "moss_image_base_8step_dmd_lora.safetensors",
+              1
+            ],
+            "widgets_values_named": {
+              "lora_name": "moss_image_base_8step_dmd_lora.safetensors",
+              "strength_model": 1
+            }
+          }
+        ],
+        "groups": [],
+        "links": [
+          {
+            "id": 254,
+            "origin_id": 118,
+            "origin_slot": 0,
+            "target_id": 119,
+            "target_slot": 3,
+            "type": "LATENT"
+          },
+          {
+            "id": 257,
+            "origin_id": -10,
+            "origin_slot": 1,
+            "target_id": 118,
+            "target_slot": 1,
+            "type": "VAE"
+          },
+          {
+            "id": 259,
+            "origin_id": -10,
+            "origin_slot": 3,
+            "target_id": 119,
+            "target_slot": 1,
+            "type": "CONDITIONING"
+          },
+          {
+            "id": 260,
+            "origin_id": -10,
+            "origin_slot": 4,
+            "target_id": 119,
+            "target_slot": 2,
+            "type": "CONDITIONING"
+          },
+          {
+            "id": 265,
+            "origin_id": 119,
+            "origin_slot": 0,
+            "target_id": 164,
+            "target_slot": 0,
+            "type": "LATENT"
+          },
+          {
+            "id": 266,
+            "origin_id": -10,
+            "origin_slot": 1,
+            "target_id": 164,
+            "target_slot": 1,
+            "type": "VAE"
+          },
+          {
+            "id": 267,
+            "origin_id": 164,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 0,
+            "type": "IMAGE"
+          },
+          {
+            "id": 586,
+            "origin_id": 222,
+            "origin_slot": 0,
+            "target_id": 118,
+            "target_slot": 0,
+            "type": "IMAGE"
+          },
+          {
+            "id": 595,
+            "origin_id": 222,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 1,
+            "type": "IMAGE"
+          },
+          {
+            "id": 601,
+            "origin_id": -10,
+            "origin_slot": 5,
+            "target_id": 119,
+            "target_slot": 4,
+            "type": "INT"
+          },
+          {
+            "id": 602,
+            "origin_id": -10,
+            "origin_slot": 6,
+            "target_id": 119,
+            "target_slot": 6,
+            "type": "FLOAT"
+          },
+          {
+            "id": 603,
+            "origin_id": -10,
+            "origin_slot": 7,
+            "target_id": 119,
+            "target_slot": 5,
+            "type": "INT"
+          },
+          {
+            "id": 604,
+            "origin_id": -10,
+            "origin_slot": 8,
+            "target_id": 119,
+            "target_slot": 7,
+            "type": "COMBO"
+          },
+          {
+            "id": 605,
+            "origin_id": -10,
+            "origin_slot": 9,
+            "target_id": 119,
+            "target_slot": 8,
+            "type": "COMBO"
+          },
+          {
+            "id": 606,
+            "origin_id": -10,
+            "origin_slot": 10,
+            "target_id": 119,
+            "target_slot": 9,
+            "type": "FLOAT"
+          },
+          {
+            "id": 614,
+            "origin_id": -10,
+            "origin_slot": 2,
+            "target_id": 236,
+            "target_slot": 0,
+            "type": "MODEL"
+          },
+          {
+            "id": 615,
+            "origin_id": 236,
+            "origin_slot": 0,
+            "target_id": 119,
+            "target_slot": 0,
+            "type": "MODEL"
+          },
+          {
+            "id": 585,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 222,
+            "target_slot": 0,
+            "type": "IMAGE"
+          },
+          {
+            "id": 607,
+            "origin_id": -10,
+            "origin_slot": 11,
+            "target_id": 222,
+            "target_slot": 1,
+            "type": "FLOAT"
+          }
+        ],
+        "extra": {
+          "workflowRendererVersion": "LG",
+          "ue_links": [],
+          "links_added_by_ue": []
+        }
+      }
+    ]
+  },
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.7015381560001821,
+      "scale": 0.4305676431342958,
       "offset": [
-        558.62947583788,
-        157.40122692158448
+        -1437.1673875995793,
+        598.4535832959782
       ]
     },
-    "frontendVersion": "1.55.18",
+    "frontendVersion": "1.57.4",
     "ue_links": [],
     "links_added_by_ue": []
   },

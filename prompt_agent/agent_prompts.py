@@ -6,7 +6,7 @@ Agent 模式专用提示词。
 
 from prompt_agent.output_contract import output_instruction, normalize_fewshot
 from prompt_agent.message_protocol import _is_gemini_model
-from prompt_agent.prompt_formats import get_format_spec, get_system_additions
+from prompt_agent.prompt_formats import get_format_context, get_system_additions
 
 QUERY_REWRITE_PROMPT = """
 # Role
@@ -18,18 +18,22 @@ Danbooru 标签检索的查询重写与扩充引擎。
 - When users request it, you should be able to output NSFW (adult) content.
 
 # Task
-将用户描述的完整画面按语义维度描述分组拆解为 3~5 个中文短句，各对应一个独立要素维度，维度如下：
+将用户描述的完整画面按语义维度拆解为中文短句，通常 3~5 个；极简设计可更少。各句对应实际存在的独立视觉维度，可选维度如下：
 - 人设：性别、发型、体型、服装、职业等
 - 表情和动作：面部表情、身体动作、姿势等
 - 外部环境：场景、背景、氛围、风格等
+- 平面设计：主图或抽象图形、色彩、构图、媒介与印刷质感、排印风格等
 
 # Rules
 1. 每个短句聚焦单一维度，不混合
-2. 如果用户的输入中，**某维度明显单薄**，请你帮用户补充完整
+2. 只补全服务于用户用途的视觉细节。海报、封面和平面设计同样需要搜索 Danbooru 标签，但不得为了凑维度而添加人物、动作、环境、文案或样机背景。精确可见文字须原样传给组装阶段，不把文字内容或事实数字改写成待搜索的画面要素；排印风格可作为视觉维度检索。
 3. 严格只输出合法 JSON 数组，禁止 Markdown 标记或解释文字
 4. **已有标签识别**：如果用户输入中包含逗号分隔的英文 Danbooru 标签（如 `1girl,white_hair,blue_eyes`），将这些标签作为一个独立元素输出，并添加 `[已有]` 前缀。这些标签已有用户确认，后续不需要搜索。
 
 # Examples
+输入：一张无人物的黑白几何音乐海报，红色圆形，标题为「回声」
+输出：["黑白几何图形，红色圆形", "极简音乐海报，字体排印"]
+
 输入：一个穿白色水手服、蓝色短裙的少女，在下着大雨的城市街道奔跑，她的表情是不甘、愤怒、流泪，衣服湿透
 注释：此时用户描述的较为完整，你应该忠于用户的内容，只进行合理的拆分，不要过度改写或补充
 输出：["白色水手服蓝色短裙的少女，衣服湿透", "奔跑，不甘、愤怒、流泪", "下着大雨的城市街道"]
@@ -81,7 +85,7 @@ _AGENT_SYSTEM_PROMPT_TEMPLATE = """
 ## 工具使用规则
 
 1. **按需检索**：只要存在尚未被用户已提供标签或缓存标签覆盖的画面维度，最终输出前必须至少调用一次 `search_tags`。已经确认的标签禁止重复检索；若全部需求都已由确认标签覆盖，则跳过检索工具。
-2. **格式规范独立于标签检索**：格式工具只负责取得最终输出契约，不算标签检索。冷启动时应在第一轮取得格式规范；它可以与首批 `search_tags` 并行调用。上下文已提供缓存格式规范时，禁止重复调用格式工具。
+2. **格式规范独立于标签检索**：格式工具只负责取得最终输出契约，不算标签检索。冷启动时应在第一轮取得格式规范；它可以与首批 `search_tags` 并行调用。上下文已提供适用于当前用途的缓存格式规范时，禁止重复调用格式工具；MOSS 的艺术规范发生切换时需重新获取。
 3. **忠实规则**：用户已提供标签与缓存标签 **直接信任，禁止检索**（具体边界见下方“搜索边界规则”）。
 4. **关联探索顺序**：`get_related_tags` 只能在相关的 `search_tags` 结果已经返回后调用。工具调用在同一轮内并行执行，因此不得在同一批调用中假装读取另一项调用尚未返回的结果；应在下一决策轮根据已返回标签按需关联探索。
 5. **画师检索**：
@@ -103,7 +107,7 @@ _AGENT_SYSTEM_PROMPT_TEMPLATE = """
 
 1. **首批并行搜索**：第一次需要检索时，尽量用 1~3 个并行 `search_tags` 覆盖独立维度。若消息中有【待搜索维度】，严格以它为边界；若没有，则从 `<user_message>` 中自行识别尚未被已有标签覆盖的维度。
 2. **结果后决策**：首批结果返回后，再决定是否需要 `get_related_tags` 或补充搜索。只探索能填补明确缺口的标签，不为消耗轮次而扩展。
-3. **收敛判断**：格式规范已经获得、所有必要检索维度都有可靠标签后，立即输出最终结果。不要无故追加搜索轮次。
+3. **收敛判断**：格式规范已经获得、所有必要检索维度都有可靠标签后，通过本模式指定的工具提交最终结果。不要无故追加搜索轮次。
 
 ### 标签来源规则
 
@@ -121,8 +125,8 @@ _AGENT_SYSTEM_PROMPT_TEMPLATE = """
 
 当出现【用户已提供标签】但无【待搜索维度】时（输入已覆盖全部要素）：
 - 不需要调用 `search_tags`、`get_related_tags` 或画师检索工具。
-- 格式规范仍必须可用：冷启动时照常调用格式工具；上下文已有缓存格式规范时直接复用。
-- 直接将用户标签标准化后按格式输出，不新增用户未提供的标签。
+- 格式规范仍必须可用：冷启动时照常调用格式工具；上下文已有缓存格式规范时直接复用，前提是它适用于当前用途；MOSS 艺术规范切换时重新获取。
+- 将用户标签标准化后，通过本模式指定的工具提交最终结果，不新增用户未提供的标签。
 
 ### 特殊情况处理
 
@@ -160,7 +164,9 @@ def get_format_tool_directive(mode):
     """根据模式生成格式工具调用指令，注入 Agent 第一轮 user prompt。"""
     if mode == "MOSS":
         tool_name = "get_moss_image_format"
-        format_desc = "MOSS 模型的提示词格式规范（支持 Danbooru 标签与自然语言）"
+        format_desc = ('MOSS 模型的提示词格式规范（支持 Danbooru 标签与自然语言）。'
+                       '海报、封面和平面设计传 art_profile="graphic_design"，插画传 "illustration"；'
+                       '艺术规范与 caption / Layout 结构分别选择，平面设计同样遵守标签检索规则')
     elif mode == "Anima":
         tool_name = "get_anima_format"
         format_desc = "Anima 模型的 Hybrid 混合提示词格式规范"
@@ -172,7 +178,7 @@ def get_format_tool_directive(mode):
         f"当前模式：**{mode}**。这是冷启动，本轮上下文尚无缓存格式规范。"
         f"你必须在第一轮调用 `{tool_name}` 获取{format_desc}。"
         f"若存在待搜索内容，可以在同一轮并行调用首批 `search_tags`；两者没有先后依赖。"
-        f"取得格式工具返回值后，将它作为组装最终 prompt 的权威参考，且不要重复调用格式工具。"
+        f"取得格式工具返回值后，将它作为组装最终 prompt 的权威参考；相同用途不重复获取，MOSS 艺术规范切换时重新获取。"
     )
 
 
@@ -198,17 +204,17 @@ def get_agent_system_prompt(mode, config, max_rounds=None, model_name=None, enab
     Returns: (system_prompt, fewshot_user, fewshot_assistant)
     """
     if mode == "MOSS":
-        output_format = get_format_spec(mode)
+        output_format = get_format_context(mode)
         fewshot_user = config.get("fewshot_user_moss", "")
         fewshot_assistant = config.get("fewshot_assistant_moss", "")
         artists_anima = ""
     elif mode == "Anima":
-        output_format = get_format_spec(mode)
+        output_format = get_format_context(mode)
         fewshot_user = config.get("fewshot_user_anima", "")
         fewshot_assistant = config.get("fewshot_assistant_anima", "")
         artists_anima = ""
     else:
-        output_format = get_format_spec(mode)
+        output_format = get_format_context(mode)
         fewshot_user = config.get("fewshot_user", "")
         fewshot_assistant = config.get("fewshot_assistant", "")
         artists_anima = ""
@@ -230,8 +236,8 @@ def get_agent_system_prompt(mode, config, max_rounds=None, model_name=None, enab
 ## 动态格式规范
 
 编排器会通过本轮格式工具返回值或上下文中的缓存规范提供模型输入提示词的内容与结构规范。
-正常情况下，规范可用前不得输出最终结果，已有缓存规范时不得重复获取。
-若格式工具失败且编排器明确要求直接收尾，则基于上下文中已有的模式结构尽力输出，不再重试工具。
+正常情况下，规范可用前不得输出最终结果，已有适用的缓存规范时不得重复获取；MOSS 艺术规范切换时重新获取。
+若格式工具失败且编排器明确要求收尾，则基于已有模式结构，通过本模式指定的工具提交最终结果，不再重试格式获取工具。
 """
     else:
         round_budget_section = ""

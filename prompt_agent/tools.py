@@ -5,10 +5,10 @@ search_tags / get_related_tags 工具实现，通过 MCP Streamable HTTP 协议
 调用 DanbooruSearch MCP 服务。
 
 MCP 服务地址：https://sakizuki-danboorusearch.hf.space/mcp/mcp
-协议：Streamable HTTP（POST JSON-RPC，非 SSE）
+协议：Streamable HTTP（POST JSON-RPC，响应兼容 JSON / SSE）
 
 依赖：
-  pip install httpx
+  pip install httpx httpx-sse
 
 工具定义（TOOLS）在模块加载时通过 load_tools_from_mcp() 从 MCP 服务端动态拉取，
 与服务端 tools/list 响应保持一致，无需本地维护描述文本。
@@ -26,10 +26,12 @@ HF Space 冷启动约 30~60 秒，_call_mcp 设置 timeout=90。
 from __future__ import annotations
 
 import json
+import re
 import sys
 import threading
 import time
 import httpx
+from httpx_sse import EventSource
 from prompt_agent.tool_retry import retry_tool_timeout, check_tool_interrupted, raise_if_agent_timeout
 from prompt_agent.execution_context import AgentCancelled
 
@@ -162,13 +164,20 @@ _FALLBACK_TOOLS = [
 _FALLBACK_TOOLS.extend([
     {"type": "function", "function": {
         "name": "get_moss_image_format",
-        "description": "获取 MOSS-Image caption / Layout 草稿规范。",
-        "parameters": {"type": "object", "properties": {}, "required": []},
+        "description": "获取 MOSS-Image caption / Layout 草稿规范。海报、封面和平面设计传 graphic_design；插画传 illustration。省略参数沿用插画规范。艺术规范不改变 Danbooru 标签检索要求。",
+        "parameters": {"type": "object", "properties": {
+            "art_profile": {"type": "string", "enum": ["illustration", "graphic_design"],
+                            "description": "按作品用途选择艺术规范，独立于 caption / Layout 结构。"},
+        }, "required": []},
     }},
     {"type": "function", "function": {
         "name": "compile_moss_prompt",
-        "description": "编译 MOSS caption 或 Layout 对象。Layout 使用像素 abs/xyxy 坐标，编译器自动转换。",
-        "parameters": {"type": "object", "properties": {"draft": {"type": "object"}}, "required": ["draft"]},
+        "description": "提交最终 MOSS 草稿及中文说明。Layout 使用像素 abs/xyxy 坐标。text_out 按系统要求提供中文说明与翻译，修订时重点说明本轮变动。编译成功即交付，不再请求模型复述结果；失败时修正后重试。",
+        "parameters": {"type": "object", "properties": {
+            "draft": {"type": "object"},
+            "text_out": {"type": "string", "minLength": 1,
+                         "description": "按本轮要求提供中文说明与翻译；修订时重点说明本轮变动。"},
+        }, "required": ["draft", "text_out"]},
     }},
     {"type": "function", "function": {
         "name": "convert_moss_bbox",
@@ -183,17 +192,53 @@ _FALLBACK_TOOLS.extend([
 
 
 _HEADERS_BASE = {
+    "User-Agent":   "Mozilla/5.0",
     "Content-Type": "application/json",
     "Accept":       "application/json, text/event-stream",
 }
 
-def _new_session_id(client: httpx.Client, url: str) -> str:
-    """在给定 client 上发送 initialize 握手，返回服务器分配的 session id。
 
-    **关键**：握手与随后的 tools/call 复用同一个 client（同一持久连接），
-    使两步落在**同一 HF 副本**。否则 HF 多副本部署下，握手与调用走不同连接、
-    被 LB 路由到不同副本，session id 跨副本失配导致请求失败、误判 HF 不可用。
-    """
+class _MCPAccessError(RuntimeError):
+    """An access rejection that must not trigger retries or endpoint failover."""
+
+
+def _access_error(url: str, status: int, *, modelscope_gateway: bool = False):
+    endpoint = "ModelScope" if url == _MCP_URL_MS else "HF"
+    if modelscope_gateway:
+        return _MCPAccessError(
+            f"{endpoint} MCP HTTP {status}（Code 10010101007）："
+            "ModelScope 网关拒绝了请求头。请确认 User-Agent 未被代理改写为 Python/curl 标识或空值，"
+            "且未携带 Authorization；公开接入使用 ms.show 地址。"
+            "这是访问配置错误，不按网络抖动重试，也不自动切换端点。"
+        )
+    return _MCPAccessError(
+        f"{endpoint} MCP HTTP {status}：访问被拒绝，请检查端点权限与请求头配置；"
+        "不自动重试或切换端点。"
+    )
+
+
+def _raise_for_mcp_status(resp: httpx.Response, url: str):
+    if resp.status_code in (401, 403):
+        try:
+            resp.read()
+            body = resp.json()
+        except (ValueError, httpx.HTTPError):
+            body = {}
+        gateway = isinstance(body, dict) and str(body.get("Code")) == "10010101007"
+        raise _access_error(url, resp.status_code, modelscope_gateway=gateway)
+    resp.raise_for_status()
+
+
+def _close_session(client: httpx.Client, url: str, session_id: str):
+    # 关闭失败不能覆盖调用结果，也不能触发重复执行工具。
+    try:
+        client.delete(url, headers={**_HEADERS_BASE, "mcp-session-id": session_id}, timeout=5)
+    except httpx.HTTPError:
+        pass
+
+
+def _new_session_id(client: httpx.Client, url: str) -> str:
+    """初始化并通知会话就绪；复用 client 以减少跨副本路由风险。"""
     payload = {
         "jsonrpc": "2.0",
         "id":      0,
@@ -204,27 +249,45 @@ def _new_session_id(client: httpx.Client, url: str) -> str:
             "capabilities":    {},
         },
     }
-    resp = client.post(url, json=payload, headers=_HEADERS_BASE)
-    session_id = resp.headers.get("mcp-session-id")
+    with client.stream("POST", url, json=payload, headers=_HEADERS_BASE) as resp:
+        _raise_for_mcp_status(resp, url)
+        _check_rpc_response(_parse_response(resp, payload["id"]), url, "initialize")
+        session_id = resp.headers.get("mcp-session-id")
     if not session_id:
-        resp.raise_for_status()
         raise RuntimeError("MCP initialize 响应中没有 mcp-session-id header")
+    try:
+        check_tool_interrupted()
+        initialized = client.post(
+            url,
+            json={"jsonrpc": "2.0", "method": "notifications/initialized"},
+            headers={**_HEADERS_BASE, "mcp-session-id": session_id},
+        )
+        _raise_for_mcp_status(initialized, url)
+    except Exception:
+        _close_session(client, url, session_id)
+        raise
     return session_id
 
 
-def _parse_response(resp: httpx.Response) -> dict:
-    """
-    解析 MCP 响应，兼容两种格式：
-    - application/json：直接 resp.json()
-    - text/event-stream：从 data: 行提取第一条 JSON
-    """
-    ct = resp.headers.get("content-type", "")
-    if "text/event-stream" in ct:
-        for line in resp.text.splitlines():
-            if line.startswith("data:"):
-                return json.loads(line[5:].strip())
-        raise RuntimeError("SSE 响应中没有 data: 行")
-    return resp.json()
+def _parse_response(resp: httpx.Response, req_id: int) -> dict:
+    if "text/event-stream" not in resp.headers.get("content-type", "").lower():
+        resp.read()
+        return resp.json()
+
+    for event in EventSource(resp).iter_sse():
+        check_tool_interrupted()
+        if not event.data.strip():
+            continue
+        message = event.json()
+        if not isinstance(message, dict) or "method" in message:
+            continue
+        if message.get("id") == req_id and ("result" in message or "error" in message):
+            return message
+        # Some gateways return an error envelope without a JSON-RPC ID.
+        if message.get("id") is None and (
+                "error" in message or (message.get("Success") is False and "Code" in message)):
+            return message
+    raise RuntimeError("MCP SSE 流结束时未收到本次请求的响应")
 
 
 def _rpc(method: str, params: dict, req_id: int = 1) -> dict:
@@ -233,50 +296,109 @@ def _rpc(method: str, params: dict, req_id: int = 1) -> dict:
     return _rpc_once(method, params, req_id)
 
 
-def _rpc_once(method: str, params: dict, req_id: int = 1) -> dict:
-    """握手 + JSON-RPC 调用；二者复用同一连接（同一副本）。
+class _MCPFailoverError(RuntimeError):
+    """Both endpoints failed; the single ModelScope fallback is exhausted."""
 
-    端点顺序**固定 HF 优先、MS 兜底**——不再用粘性的 _active_url 作首选，
-    避免 HF 一次偶发失败后被永久流放到 MS。_active_url 仅记录"最近一次实际服务
-    的端点"，供健康展示。
-    """
+
+def _error_messages(result):
+    if not isinstance(result, dict):
+        return []
+    messages = []
+    if result.get("Success") is False and "Code" in result:
+        messages.append(str(result["Code"]))
+    if "error" in result:
+        messages.append(str(result["error"]))
+    for block in result.get("content", []):
+        if block.get("type") != "text":
+            continue
+        value = block.get("text", "")
+        if result.get("isError"):
+            messages.append(value)
+        else:
+            try:
+                payload = json.loads(value)
+            except (ValueError, TypeError):
+                continue
+            if isinstance(payload, dict):
+                if "error" in payload:
+                    messages.append(str(payload["error"]))
+                if payload.get("Success") is False and "Code" in payload:
+                    messages.append(str(payload["Code"]))
+    return messages
+
+
+def _reported_network_error(result):
+    pattern = (r"\b(?:408|500|502|503|504|520|521|522|523|524)\b|"
+               r"timed?\s*out|timeout|connection|disconnect|network|"
+               r"remoteprotocolerror|server disconnected|name resolution|"
+               r"连接|超时|网络|断开")
+    return next((message for message in _error_messages(result) if re.search(pattern, message, re.I)), None)
+
+
+def _check_rpc_response(rpc_resp: dict, url: str, method: str) -> dict:
+    result = rpc_resp.get("result", {})
+    for message in _error_messages(rpc_resp) + _error_messages(result):
+        if "10010101007" in message:
+            raise _access_error(url, 403, modelscope_gateway=True)
+        if re.search(r"\b403\b|\bforbidden\b", message, re.I):
+            raise _access_error(url, 403)
+        if re.search(r"\b401\b|\bunauthorized\b", message, re.I):
+            raise _access_error(url, 401)
+    reported = _reported_network_error(rpc_resp) or _reported_network_error(result)
+    if reported:
+        raise RuntimeError(reported)
+    if "error" in rpc_resp:
+        raise RuntimeError(rpc_resp["error"].get("message", f"{method} 返回错误"))
+    return result
+
+
+def _rpc_on_endpoint(url: str, method: str, params: dict, req_id: int = 1,
+                     timeout: float = _TIMEOUT) -> dict:
+    # ModelScope 公开网关拒绝 Python 默认 UA 和 Authorization；MCP 不复用 LLM 凭据。
+    with httpx.Client(timeout=timeout, headers=_HEADERS_BASE, auth=None) as client:
+        session_id = _new_session_id(client, url)
+        try:
+            check_tool_interrupted()
+            with client.stream(
+                "POST", url,
+                json={"jsonrpc": "2.0", "id": req_id, "method": method, "params": params},
+                headers={**_HEADERS_BASE, "mcp-session-id": session_id},
+            ) as resp:
+                _raise_for_mcp_status(resp, url)
+                return _check_rpc_response(_parse_response(resp, req_id), url, method)
+        finally:
+            _close_session(client, url, session_id)
+
+
+def _rpc_once(method: str, params: dict, req_id: int = 1) -> dict:
+    """HF 优先、MS 兜底；访问拒绝立即终止，_active_url 只用于展示。"""
     global _active_url
 
     last_error = None
     for url in (_MCP_URL_HF, _MCP_URL_MS):
         check_tool_interrupted()
         try:
-            # 单次 _rpc 用一个 client，握手与调用共用一条连接 → 同一副本
-            with httpx.Client(timeout=_TIMEOUT) as client:
-                session_id = _new_session_id(client, url)
-                check_tool_interrupted()
-                payload = {
-                    "jsonrpc": "2.0",
-                    "id":      req_id,
-                    "method":  method,
-                    "params":  params,
-                }
-                resp = client.post(
-                    url,
-                    json=payload,
-                    headers={**_HEADERS_BASE, "mcp-session-id": session_id},
-                )
-                resp.raise_for_status()
-                rpc_resp = _parse_response(resp)
-
-            if "error" in rpc_resp:
-                raise RuntimeError(rpc_resp["error"].get("message", f"{method} 返回错误"))
+            result = _rpc_on_endpoint(url, method, params, req_id)
 
             if url == _MCP_URL_MS:
                 print("[tools] HF 端点本次失败，已回退 MS", file=sys.stderr)
             with _lock:
                 _active_url = url  # 记录本次实际服务端点（供健康展示）
-            return rpc_resp.get("result", {})
+            return result
 
-        except AgentCancelled:
+        except (AgentCancelled, _MCPAccessError):
             raise
         except Exception as e:
             check_tool_interrupted()
+            if isinstance(e, httpx.HTTPStatusError) and e.response.status_code in (401, 403):
+                _raise_for_mcp_status(e.response, url)
+            if url == _MCP_URL_MS:
+                def summary(error):
+                    status = getattr(getattr(error, "response", None), "status_code", None)
+                    return type(error).__name__ + (f" (HTTP {status})" if status else "")
+                raise _MCPFailoverError(
+                    f"HF: {summary(last_error)}; ModelScope: {summary(e)}; endpoint fallback exhausted"
+                ) from e
             last_error = e
             continue
 
@@ -289,47 +411,17 @@ def _probe(url: str, timeout: float = 20) -> dict:
     验证 MCP 服务和后端数据库均可用。
     返回 {"ok": bool, "latency_ms": int?, "error": str?}。
     """
-    init_payload = {
-        "jsonrpc": "2.0",
-        "id":      0,
-        "method":  "initialize",
-        "params":  {
-            "protocolVersion": "2024-11-05",
-            "clientInfo":      {"name": "prompt-agent-health", "version": "1.0"},
-            "capabilities":    {},
-        },
-    }
     t0 = time.monotonic()
     try:
-        # 1. 握手拿 session id
-        init_resp = httpx.post(url, json=init_payload, headers=_HEADERS_BASE, timeout=timeout)
-        init_resp.raise_for_status()
-        session_id = init_resp.headers.get("mcp-session-id")
-        if not session_id:
-            return {"ok": False, "error": "响应中没有 mcp-session-id"}
-
-        # 2. 真实检索
-        call_payload = {
-            "jsonrpc": "2.0",
-            "id":      1,
-            "method":  "tools/call",
-            "params":  {
-                "name": "search_tags",
-                "arguments": {"query": "1girl", "search_mode": "precise_lookup"},
-            },
-        }
-        call_resp = httpx.post(
-            url, json=call_payload,
-            headers={**_HEADERS_BASE, "mcp-session-id": session_id},
+        result = _rpc_on_endpoint(
+            url, "tools/call",
+            {"name": "search_tags", "arguments": {"query": "1girl", "search_mode": "precise_lookup"}},
             timeout=timeout,
         )
-        call_resp.raise_for_status()
         latency = round((time.monotonic() - t0) * 1000)
-
-        rpc_resp = _parse_response(call_resp)
-        if "error" in rpc_resp:
-            return {"ok": False, "error": rpc_resp["error"].get("message", "tools/call 返回错误")}
-
+        messages = _error_messages(result)
+        if result.get("isError") or messages:
+            return {"ok": False, "error": messages[0] if messages else "MCP 工具报告错误"}
         return {"ok": True, "latency_ms": latency}
 
     except httpx.TimeoutException:
@@ -374,7 +466,12 @@ def load_tools_from_mcp() -> list[dict]:
                 },
             })
 
-        print(f"[tools] 已从 MCP 加载 {len(converted)} 个工具定义", file=sys.stderr)
+        compiler = next(t for t in _FALLBACK_TOOLS if t["function"]["name"] == "compile_moss_prompt")
+        converted = [compiler if t["function"]["name"] == "compile_moss_prompt" else t for t in converted]
+        if not any(t["function"]["name"] == "compile_moss_prompt" for t in converted):
+            converted.append(compiler)
+
+        print(f"[tools] 已加载 {len(converted)} 个工具定义（MOSS 编译使用本地实现）", file=sys.stderr)
         return converted
 
     except Exception as e:
@@ -396,7 +493,7 @@ TOOLS = []  # 兼容旧 import，实际使用请调用 get_tools()
 
 
 def _call_mcp(tool_name: str, arguments: dict) -> dict:
-    """Return parsed MCP content; transport timeouts are retried by _rpc."""
+    """Return parsed MCP content or an error; access rejections are not retried."""
     try:
         result = _rpc("tools/call", {"name": tool_name, "arguments": arguments})
         for block in result.get("content", []):
@@ -533,9 +630,13 @@ def execute_get_newbie_format() -> str:
 
 
 def execute_moss_tool(name, arguments):
-    """保留编译器返回的原始文本（包括 Layout 的单行 JSON）。"""
+    """本地编译 MOSS 草稿；其他 MOSS 工具继续调用 MCP。"""
     if name not in {"get_moss_image_format", "compile_moss_prompt", "convert_moss_bbox"}:
         raise ValueError(f"Unknown MOSS tool: {name}")
+    if name == "compile_moss_prompt":
+        from prompt_agent.moss_prompt import compile_prompt
+        check_tool_interrupted()
+        return compile_prompt(arguments.get("draft"))
     result = _rpc("tools/call", {"name": name, "arguments": arguments})
     blocks = result.get("content", [])
     text = "\n".join(b["text"] for b in blocks if b.get("type") == "text")
