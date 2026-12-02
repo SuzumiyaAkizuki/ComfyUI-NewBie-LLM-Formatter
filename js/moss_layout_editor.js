@@ -527,6 +527,12 @@ function attach(node) {
   });
   // Modern ComfyUI distributes remaining node height through this flexible range.
   panel.computeLayoutSize = () => ({ minWidth: 700, minHeight: 400, maxHeight: Number.POSITIVE_INFINITY });
+  // ComfyUI prefers widget.width over node.width when sizing the DOM host.
+  Object.defineProperty(panel, "width", {
+    configurable: true,
+    get: () => undefined,
+    set() {},
+  });
   node.size = [Math.max(node.size?.[0] || 0, 1040), Math.max(node.size?.[1] || 0, 780)];
   const originalConfigure = node.onConfigure;
   node.onConfigure = function (...args) {
