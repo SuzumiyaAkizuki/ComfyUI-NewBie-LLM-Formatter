@@ -312,6 +312,7 @@ export function createAgentPanel({ root, inspector, settingsHost, getState, upda
       mode: "conversation", lock_layout: state.agent.lock_layout, request: state.agent.request.trim() || "参考图片创建或完善当前布局。",
       reference_image: reference?.data ?? null,
       settings: { model: state.agent.model, effort: state.agent.effort, thinking: state.agent.thinking, web_search: state.agent.web_search } };
+    delete payload.state.element_names;
     try { const job = await api("/jobs", { method: "POST", body: JSON.stringify(payload) }); if (!disposed) await accept(job); }
     catch (error) {
       if (disposed) return;

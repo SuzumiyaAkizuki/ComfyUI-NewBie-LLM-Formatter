@@ -15,7 +15,48 @@ const canonical = (value) => Array.isArray(value) ? value.map(canonical) : value
 export const contentKey = (state) => JSON.stringify(canonical(stateToDraft(state)));
 export const requestKey = (state) => JSON.stringify([contentKey(state), state.strict_validation, state.agent]);
 
-export function applyLayoutResult(state, result) {
+export function getElementName(state, id) {
+  const names = state.element_names ?? {};
+  return Object.hasOwn(names, id) && typeof names[id] === "string" ? names[id] : "";
+}
+
+export function setElementName(state, id, value) {
+  const name = value.trim();
+  if (name) {
+    state.element_names = { ...state.element_names, [id]: name };
+  } else if (getElementName(state, id)) {
+    delete state.element_names[id];
+    if (!Object.keys(state.element_names).length) delete state.element_names;
+  }
+}
+
+const placement = ({ label, bbox, text }) => [label, bbox, label === "text" ? text : null];
+const elementKey = (item) => JSON.stringify([...placement(item), item.caption]);
+
+function uniqueElements(items) {
+  const byKey = new Map();
+  for (const item of items) {
+    const key = elementKey(item);
+    byKey.set(key, byKey.has(key) ? null : item);
+  }
+  return byKey;
+}
+
+function matchingElements(state, next, lockLayout) {
+  if (lockLayout && state.width === next.width && state.height === next.height &&
+      state.items.length === next.items.length && state.items.every((item, index) =>
+        JSON.stringify(placement(item)) === JSON.stringify(placement(next.items[index])))) {
+    return state.items;
+  }
+  const previous = uniqueElements(state.items);
+  const updated = uniqueElements(next.items);
+  return next.items.map(item => {
+    const key = elementKey(item);
+    return updated.get(key) ? previous.get(key) : null;
+  });
+}
+
+export function applyLayoutResult(state, result, { lockLayout = false } = {}) {
   const { draft, output } = result;
   if (!output || typeof output.prompt !== "string" || !output.prompt.trim() || typeof output.text_out !== "string") {
     throw new Error("Agent 编译结果为空或格式无法读取");
@@ -28,6 +69,14 @@ export function applyLayoutResult(state, result) {
     canvas_size: [draft.width, draft.height], summary: caption, summary_extra: extra,
     items: draft.items.map(item => ({ ...item, id: newId() })), task: null }));
   if (errorsFor(next).length) throw new Error("Agent 布局存在无效元素");
+  if (state.element_names) {
+    const previous = matchingElements(state, next, lockLayout);
+    const names = Object.fromEntries(next.items.map((item, index) => [
+      item.id, previous[index] ? getElementName(state, previous[index].id) : "",
+    ]).filter(([, name]) => name));
+    if (Object.keys(names).length) next.element_names = names;
+    else delete next.element_names;
+  }
   next.output = { ...output, source_key: contentKey(next) };
   return next;
 }

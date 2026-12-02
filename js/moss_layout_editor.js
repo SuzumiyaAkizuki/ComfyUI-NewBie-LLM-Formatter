@@ -2,7 +2,8 @@ import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { createAgentPanel } from "./moss_layout_agent.js";
 import { migrateLayoutGraph } from "./moss_layout_ports.js";
-import { TYPES, emptyState, readState, validDimension, validBox, errorsFor, resizeCanvas, arrange, History, newId, applyLayoutResult, contentKey } from "./moss_layout_model.js";
+import { TYPES, emptyState, readState, validDimension, validBox, errorsFor, resizeCanvas, arrange, History, newId,
+  applyLayoutResult, contentKey, getElementName, setElementName } from "./moss_layout_model.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const COLORS = { object: "#ecc078", character: "#91c6fa", text: "#a7d5ac" };
@@ -172,12 +173,14 @@ export function createLayoutEditor(raw, onChange, options = {}) {
   const propertyTitle = element("div", { class: "moss-property-title" }); properties.append(propertyTitle);
   const type = field(properties, "元素类型", element("select"));
   for (const [value, title] of Object.entries(TYPES)) type.append(element("option", { value }, title));
+  const nameInput = field(properties, "元素名称（可选）", element("input", { type: "text", placeholder: "如左侧路灯" }));
   const caption = field(properties, "区域描述", element("textarea", { placeholder: "描述此框内的主体、外观、动作或文字样式…", rows: 3 }));
   const tags = field(properties, "区域标签", element("textarea", { placeholder: "每行一个标签", rows: 2 }));
   const text = field(properties, "实际可见文字（原样保留）", element("textarea", { placeholder: "需要实际画出的文字，支持换行", rows: 2 }));
   const coords = element("div", { class: "moss-coords" }); properties.append(coords);
   const coordinateInputs = ["x_min", "y_min", "x_max", "y_max"].map((name) => field(coords, name, element("input", { type: "number", step: "any" })));
   const remove = button(properties, "删除当前元素", () => change(() => {
+    setElementName(state, primary, "");
     state.items = state.items.filter((item) => item.id !== primary); selected.delete(primary); primary = [...selected].at(-1) ?? null;
   }));
   const footer = element("div", { class: "moss-footer" }); body.append(footer);
@@ -301,6 +304,9 @@ export function createLayoutEditor(raw, onChange, options = {}) {
   summary.addEventListener("input", () => change(() => { state.summary = summary.value; }, "summary"));
   strict.addEventListener("change", () => change(() => { state.strict_validation = strict.checked; }));
   type.addEventListener("change", () => change(() => { if (current()) current().label = type.value; }));
+  nameInput.addEventListener("input", () => change(() => {
+    if (current()) setElementName(state, primary, nameInput.value);
+  }, `name-${primary}`));
   caption.addEventListener("input", () => change(() => { if (current()) current().caption = caption.value; }, `caption-${primary}`));
   tags.addEventListener("input", () => change(() => {
     const item = current();
@@ -365,9 +371,13 @@ export function createLayoutEditor(raw, onChange, options = {}) {
     list.replaceChildren();
     state.items.forEach((item, index) => {
       const row = element("div", { class: "moss-list-row", "data-selected": String(selected.has(item.id)) });
-      const check = element("input", { type: "checkbox", "aria-label": `选择元素 ${index + 1}`, "data-focus-id": item.id }); check.checked = selected.has(item.id);
+      const name = getElementName(state, item.id);
+      const check = element("input", { type: "checkbox", "aria-label": `选择元素 ${index + 1}${name ? ` ${name}` : ""}`, "data-focus-id": item.id }); check.checked = selected.has(item.id);
       check.addEventListener("change", () => pick(item.id, true, true)); row.append(check);
-      button(row, `${index + 1} · ${TYPES[item.label]} · ${item.caption || "待填写描述"}`, (event) => pick(item.id, event.shiftKey, true), { title: item.caption || "待填写描述", "aria-pressed": String(selected.has(item.id)) });
+      const description = item.caption || "待填写描述";
+      button(row, `${index + 1} · ${TYPES[item.label]} · ${name || description}`, (event) => pick(item.id, event.shiftKey, true), {
+        title: name ? `${name}\n${description}` : description, "aria-pressed": String(selected.has(item.id)),
+      });
       list.append(row);
     });
     if (activeListId) list.querySelector(`[data-focus-id="${CSS.escape(activeListId)}"]`)?.focus({ preventScroll: true });
@@ -375,6 +385,8 @@ export function createLayoutEditor(raw, onChange, options = {}) {
     if (item) {
       propertyTitle.textContent = `元素 ${state.items.indexOf(item) + 1}${selected.size > 1 ? ` · 已选 ${selected.size} 个，属性仅修改当前元素` : ""}`;
       setValue(type, item.label); setValue(caption, item.caption); setValue(text, item.text || ""); text.parentElement.hidden = item.label !== "text";
+      const name = getElementName(state, item.id);
+      if (document.activeElement !== nameInput || nameInput.value.trim() !== name) setValue(nameInput, name);
       const tagText = Array.isArray(item.tags) ? item.tags.join("\n") : "";
       if (document.activeElement !== tags || parseTags(tags.value).join("\n") !== tagText) setValue(tags, tagText);
       coordinateInputs.forEach((control, index) => setCoordinate(control, item.bbox[index])); remove.disabled = false;
@@ -487,7 +499,8 @@ export function createLayoutEditor(raw, onChange, options = {}) {
     apply(result, jobId) {
       const before = serialize();
       const previous = JSON.parse(before); previous.task = null;
-      state = applyLayoutResult(state, result); state.last_applied_job = jobId;
+      state = applyLayoutResult(state, result, { lockLayout: state.agent?.lock_layout === true });
+      state.last_applied_job = jobId;
       dims = [state.width, state.height]; selected.clear(); primary = null;
       history.push(JSON.stringify(previous), serialize()); notify(); render();
     },
