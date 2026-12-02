@@ -112,6 +112,10 @@ function button(parent, text, callback, attrs = {}) {
   control.addEventListener("click", callback); parent.append(control); return control;
 }
 
+function parseTags(value) {
+  return value.split("\n").map(tag => tag.trim()).filter(Boolean);
+}
+
 export function createLayoutEditor(raw, onChange, options = {}) {
   let state = emptyState();
   let selected = new Set();
@@ -169,6 +173,7 @@ export function createLayoutEditor(raw, onChange, options = {}) {
   const type = field(properties, "元素类型", element("select"));
   for (const [value, title] of Object.entries(TYPES)) type.append(element("option", { value }, title));
   const caption = field(properties, "区域描述", element("textarea", { placeholder: "描述此框内的主体、外观、动作或文字样式…", rows: 3 }));
+  const tags = field(properties, "区域标签", element("textarea", { placeholder: "每行一个标签", rows: 2 }));
   const text = field(properties, "实际可见文字（原样保留）", element("textarea", { placeholder: "需要实际画出的文字，支持换行", rows: 2 }));
   const coords = element("div", { class: "moss-coords" }); properties.append(coords);
   const coordinateInputs = ["x_min", "y_min", "x_max", "y_max"].map((name) => field(coords, name, element("input", { type: "number", step: "any" })));
@@ -297,6 +302,13 @@ export function createLayoutEditor(raw, onChange, options = {}) {
   strict.addEventListener("change", () => change(() => { state.strict_validation = strict.checked; }));
   type.addEventListener("change", () => change(() => { if (current()) current().label = type.value; }));
   caption.addEventListener("input", () => change(() => { if (current()) current().caption = caption.value; }, `caption-${primary}`));
+  tags.addEventListener("input", () => change(() => {
+    const item = current();
+    if (!item) return;
+    const values = parseTags(tags.value);
+    if (values.length) item.tags = values;
+    else delete item.tags;
+  }, `tags-${primary}`));
   text.addEventListener("input", () => change(() => { if (current()) current().text = text.value; }, `text-${primary}`));
   coordinateInputs.forEach((input, index) => input.addEventListener("input", () => change(() => {
     if (current()) current().bbox[index] = numeric(input);
@@ -363,6 +375,8 @@ export function createLayoutEditor(raw, onChange, options = {}) {
     if (item) {
       propertyTitle.textContent = `元素 ${state.items.indexOf(item) + 1}${selected.size > 1 ? ` · 已选 ${selected.size} 个，属性仅修改当前元素` : ""}`;
       setValue(type, item.label); setValue(caption, item.caption); setValue(text, item.text || ""); text.parentElement.hidden = item.label !== "text";
+      const tagText = Array.isArray(item.tags) ? item.tags.join("\n") : "";
+      if (document.activeElement !== tags || parseTags(tags.value).join("\n") !== tagText) setValue(tags, tagText);
       coordinateInputs.forEach((control, index) => setCoordinate(control, item.bbox[index])); remove.disabled = false;
     }
     draw(); renderStatus(); agentPanel?.refresh();
